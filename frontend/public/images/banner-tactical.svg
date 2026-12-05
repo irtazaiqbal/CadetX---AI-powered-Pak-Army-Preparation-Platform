@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 420" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Academy command banner">
+  <defs>
+    <linearGradient id="banBg" x1="0" y1="0" x2="1" y2="0.4">
+      <stop offset="0%" stop-color="#091712" />
+      <stop offset="55%" stop-color="#112A21" />
+      <stop offset="100%" stop-color="#1B4234" />
+    </linearGradient>
+    <radialGradient id="banGlow" cx="0.86" cy="0.22" r="0.5">
+      <stop offset="0%" stop-color="#D6AE58" stop-opacity="0.28" />
+      <stop offset="55%" stop-color="#B8913A" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#112A21" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="banGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1" />
+    </pattern>
+  </defs>
+  <rect width="1400" height="420" fill="url(#banBg)" />
+  <rect width="1400" height="420" fill="url(#banGrid)" />
+  <rect width="1400" height="420" fill="url(#banGlow)" />
+
+  <!-- Precision radar / compass arcs -->
+  <g fill="none" stroke="#D6AE58" stroke-opacity="0.14" stroke-width="1">
+    <circle cx="1160" cy="180" r="110" />
+    <circle cx="1160" cy="180" r="185" stroke-dasharray="3 7" />
+    <circle cx="1160" cy="180" r="270" stroke-opacity="0.08" />
+  </g>
+
+  <!-- Flowing contour lines -->
+  <g fill="none" stroke="#8EB8A4" stroke-opacity="0.11" stroke-width="1.2">
+    <path d="M0 320 C 260 270, 520 360, 820 290 C 1050 235, 1220 280, 1400 245" />
+    <path d="M0 350 C 290 300, 540 390, 840 320 C 1070 265, 1240 310, 1400 275" />
+    <path d="M0 380 C 310 335, 560 415, 860 350 C 1090 295, 1260 340, 1400 305" />
+  </g>
+</svg>

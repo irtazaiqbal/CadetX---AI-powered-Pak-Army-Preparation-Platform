@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Verbal intelligence artwork">
+  <defs>
+    <linearGradient id="vbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0E221B" />
+      <stop offset="100%" stop-color="#1B3E31" />
+    </linearGradient>
+    <radialGradient id="vglow" cx="0.75" cy="0.3" r="0.6">
+      <stop offset="0%" stop-color="#D6AE58" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#0E221B" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#vbg)" />
+  <rect width="640" height="360" fill="url(#vglow)" />
+  <g stroke="#ffffff" stroke-opacity="0.06" stroke-width="1">
+    <line x1="0" y1="90" x2="640" y2="90" />
+    <line x1="0" y1="180" x2="640" y2="180" />
+    <line x1="0" y1="270" x2="640" y2="270" />
+    <line x1="160" y1="0" x2="160" y2="360" />
+    <line x1="480" y1="0" x2="480" y2="360" />
+  </g>
+  <!-- Editorial book / lexical logic diagram -->
+  <g transform="translate(150, 72)">
+    <rect x="0" y="0" width="340" height="216" rx="10" fill="#0B1A15" fill-opacity="0.72" stroke="#D6AE58" stroke-opacity="0.32" stroke-width="1.5" />
+    <line x1="170" y1="18" x2="170" y2="198" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.5" />
+    <!-- Left page semantic bars -->
+    <rect x="26" y="34" width="64" height="8" rx="4" fill="#D6AE58" fill-opacity="0.85" />
+    <rect x="26" y="56" width="116" height="6" rx="3" fill="#ffffff" fill-opacity="0.28" />
+    <rect x="26" y="72" width="102" height="6" rx="3" fill="#ffffff" fill-opacity="0.2" />
+    <rect x="26" y="88" width="112" height="6" rx="3" fill="#ffffff" fill-opacity="0.2" />
+    <rect x="26" y="114" width="84" height="6" rx="3" fill="#8EB8A4" fill-opacity="0.45" />
+    <rect x="26" y="130" width="114" height="6" rx="3" fill="#ffffff" fill-opacity="0.18" />
+    <rect x="26" y="146" width="92" height="6" rx="3" fill="#ffffff" fill-opacity="0.18" />
+    <rect x="26" y="168" width="54" height="16" rx="4" fill="#D6AE58" fill-opacity="0.2" stroke="#D6AE58" stroke-opacity="0.5" />
+    <!-- Right page analogy / relation nodes -->
+    <circle cx="220" cy="64" r="18" fill="#1F4738" stroke="#D6AE58" stroke-width="1.5" />
+    <circle cx="294" cy="64" r="18" fill="#1F4738" stroke="#8EB8A4" stroke-opacity="0.6" stroke-width="1.5" />
+    <line x1="238" y1="64" x2="276" y2="64" stroke="#D6AE58" stroke-width="1.5" stroke-dasharray="3 3" />
+    <circle cx="220" cy="146" r="18" fill="#1F4738" stroke="#8EB8A4" stroke-opacity="0.6" stroke-width="1.5" />
+    <circle cx="294" cy="146" r="18" fill="#D6AE58" fill-opacity="0.24" stroke="#D6AE58" stroke-width="1.8" />
+    <line x1="238" y1="146" x2="276" y2="146" stroke="#D6AE58" stroke-width="1.5" />
+    <path d="M220 82 L220 128 M294 82 L294 128" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1.2" />
+  </g>
+</svg>

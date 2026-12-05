@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Academy topographic dawn landscape">
+  <defs>
+    <linearGradient id="bgSky" x1="0" y1="0" x2="0.3" y2="1">
+      <stop offset="0%" stop-color="#07130F" />
+      <stop offset="45%" stop-color="#0E241C" />
+      <stop offset="78%" stop-color="#17382B" />
+      <stop offset="100%" stop-color="#0A1813" />
+    </linearGradient>
+    <radialGradient id="dawnGlow" cx="0.78" cy="0.36" r="0.52">
+      <stop offset="0%" stop-color="#D6AE58" stop-opacity="0.32" />
+      <stop offset="42%" stop-color="#B8913A" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#0E241C" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="topGlow" cx="0.18" cy="0.12" r="0.55">
+      <stop offset="0%" stop-color="#285B48" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#07130F" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="ridgeFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1D4435" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#0E231B" stop-opacity="0.95" />
+    </linearGradient>
+    <linearGradient id="ridgeMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#133126" />
+      <stop offset="100%" stop-color="#091913" />
+    </linearGradient>
+    <linearGradient id="ridgeNear" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0B1D16" />
+      <stop offset="100%" stop-color="#050E0B" />
+    </linearGradient>
+    <pattern id="gridFine" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#ffffff" stroke-opacity="0.035" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="1400" fill="url(#bgSky)" />
+  <rect width="1200" height="1400" fill="url(#gridFine)" />
+  <rect width="1200" height="1400" fill="url(#topGlow)" />
+  <rect width="1200" height="1400" fill="url(#dawnGlow)" />
+
+  <!-- Subtle architectural horizon arcs & azimuth coordinates -->
+  <g fill="none" stroke="#D6AE58" stroke-opacity="0.12" stroke-width="1">
+    <circle cx="920" cy="500" r="180" />
+    <circle cx="920" cy="500" r="290" stroke-dasharray="4 8" />
+    <circle cx="920" cy="500" r="420" stroke-opacity="0.07" />
+    <line x1="920" y1="220" x2="920" y2="780" stroke-opacity="0.07" />
+    <line x1="640" y1="500" x2="1200" y2="500" stroke-opacity="0.07" />
+  </g>
+
+  <!-- Topographic elevation contours -->
+  <g fill="none" stroke="#9FC3B1" stroke-opacity="0.09" stroke-width="1.2">
+    <path d="M-40 820 Q 180 760 410 810 T 880 780 T 1260 830" />
+    <path d="M-40 865 Q 200 795 430 845 T 900 815 T 1260 870" />
+    <path d="M-40 910 Q 220 835 460 885 T 920 855 T 1260 915" />
+    <path d="M-40 955 Q 250 880 490 925 T 940 895 T 1260 960" />
+  </g>
+
+  <!-- Mountain silhouettes (Kakul / Northern foothills inspired) -->
+  <path d="M-20 960 L140 860 L290 910 L470 790 L660 885 L850 770 L1040 865 L1220 800 L1220 1400 L-20 1400 Z" fill="url(#ridgeFar)" />
+  <path d="M-20 1050 L180 955 L360 1015 L560 905 L760 995 L980 890 L1220 970 L1220 1400 L-20 1400 Z" fill="url(#ridgeMid)" />
+  <path d="M-20 1160 L220 1095 L440 1145 L690 1065 L920 1140 L1220 1080 L1220 1400 L-20 1400 Z" fill="url(#ridgeNear)" />
+
+  <!-- Subtle brass horizon accent line -->
+  <line x1="0" y1="1158" x2="1200" y2="1158" stroke="#C8A24A" stroke-opacity="0.14" stroke-width="1" />
+</svg>

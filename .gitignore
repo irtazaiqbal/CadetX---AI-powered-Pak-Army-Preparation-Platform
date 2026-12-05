@@ -1,0 +1,19 @@
+# Dependencies & build output
+node_modules/
+dist/
+build/
+.vite/
+
+# Environment files (keep .env.example templates)
+.env
+.env.*
+!.env.example
+
+# Uploaded files & runtime logs
+uploads/
+*.log
+npm-debug.log*
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db

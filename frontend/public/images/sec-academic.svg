@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Academic preparation artwork">
+  <defs>
+    <linearGradient id="acbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#13211D" />
+      <stop offset="100%" stop-color="#1D362D" />
+    </linearGradient>
+    <radialGradient id="acglow" cx="0.28" cy="0.35" r="0.65">
+      <stop offset="0%" stop-color="#D6AE58" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#13211D" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#acbg)" />
+  <rect width="640" height="360" fill="url(#acglow)" />
+
+  <!-- Coordinate plane + analytical curves -->
+  <g transform="translate(90, 56)">
+    <rect x="0" y="0" width="460" height="248" rx="10" fill="#0B1713" fill-opacity="0.68" stroke="#ffffff" stroke-opacity="0.12" />
+    <g stroke="#ffffff" stroke-opacity="0.06" stroke-width="1">
+      <line x1="40" y1="40" x2="420" y2="40" />
+      <line x1="40" y1="92" x2="420" y2="92" />
+      <line x1="40" y1="144" x2="420" y2="144" />
+      <line x1="40" y1="196" x2="420" y2="196" />
+      <line x1="115" y1="24" x2="115" y2="220" />
+      <line x1="230" y1="24" x2="230" y2="220" />
+      <line x1="345" y1="24" x2="345" y2="220" />
+    </g>
+    <!-- Axes -->
+    <line x1="40" y1="196" x2="420" y2="196" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.4" />
+    <line x1="60" y1="24" x2="60" y2="216" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.4" />
+    <!-- Sine & exponential trajectory -->
+    <path d="M 60 165 Q 145 55, 230 132 T 410 72" fill="none" stroke="#D6AE58" stroke-width="2.4" stroke-linecap="round" />
+    <path d="M 60 185 C 150 182, 240 140, 410 46" fill="none" stroke="#7BB49D" stroke-width="1.8" stroke-dasharray="5 4" />
+    <circle cx="230" cy="132" r="5.5" fill="#D6AE58" />
+    <circle cx="345" cy="84" r="5.5" fill="#7BB49D" />
+    <circle cx="410" cy="72" r="6" fill="#0B1713" stroke="#D6AE58" stroke-width="2.2" />
+  </g>
+</svg>

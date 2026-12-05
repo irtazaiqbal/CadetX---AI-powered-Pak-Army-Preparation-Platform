@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="CadetX emblem">
+  <rect width="32" height="32" rx="7" fill="#132A22" />
+  <path d="M16 5.5L24.5 9V16.2C24.5 21.1 20.9 25 16 26.8C11.1 25 7.5 21.1 7.5 16.2V9L16 5.5Z" fill="none" stroke="#C8A24A" stroke-width="1.8" stroke-linejoin="round" />
+  <path d="M16 11L17.4 14.3L21 14.6L18.2 17L19.1 20.5L16 18.6L12.9 20.5L13.8 17L11 14.6L14.6 14.3L16 11Z" fill="#C8A24A" />
+</svg>

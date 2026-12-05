@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Non-verbal intelligence artwork">
+  <defs>
+    <linearGradient id="nvbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111A22" />
+      <stop offset="100%" stop-color="#1A2C2A" />
+    </linearGradient>
+    <radialGradient id="nvglow" cx="0.5" cy="0.5" r="0.55">
+      <stop offset="0%" stop-color="#6FA390" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#111A22" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="nvgrid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#ffffff" stroke-opacity="0.04" stroke-width="1" />
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="url(#nvbg)" />
+  <rect width="640" height="360" fill="url(#nvgrid)" />
+  <rect width="640" height="360" fill="url(#nvglow)" />
+
+  <!-- Spatial matrix & geometric rotation arcs -->
+  <g transform="translate(320, 180)" fill="none">
+    <circle r="118" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1.2" stroke-dasharray="5 6" />
+    <circle r="84" stroke="#D6AE58" stroke-opacity="0.45" stroke-width="1.5" />
+    <polygon points="0,-78 68,40 -68,40" stroke="#8EB8A4" stroke-opacity="0.7" stroke-width="1.6" fill="#1F4738" fill-opacity="0.28" />
+    <rect x="-42" y="-42" width="84" height="84" transform="rotate(45)" stroke="#D6AE58" stroke-opacity="0.8" stroke-width="1.6" />
+    <circle r="10" fill="#D6AE58" />
+    <!-- Flanking matrix boxes -->
+    <rect x="-210" y="-56" width="52" height="52" rx="6" stroke="#ffffff" stroke-opacity="0.22" fill="#0B151A" fill-opacity="0.55" />
+    <polygon points="-184,-44 -170,-16 -198,-16" stroke="#8EB8A4" stroke-width="1.4" />
+    <rect x="158" y="4" width="52" height="52" rx="6" stroke="#D6AE58" stroke-opacity="0.55" fill="#0B151A" fill-opacity="0.55" />
+    <circle cx="184" cy="30" r="13" stroke="#D6AE58" stroke-width="1.5" />
+  </g>
+</svg>
