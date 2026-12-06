@@ -6,6 +6,7 @@ export const mcqApi = {
   // PDF upload + extraction
   uploadPDF: formData => api.post('/admin/pdf/upload', formData).then(r => r.data),
   getDocuments: () => api.get('/admin/pdf/documents').then(r => r.data),
+  deleteDocument: id => api.delete(`/admin/pdf/documents/${id}`).then(r => r.data),
 
   // Review queue
   getPending: (params = {}) => api.get('/admin/mcqs/pending', { params }).then(r => r.data),

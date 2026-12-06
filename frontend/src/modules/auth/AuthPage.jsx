@@ -16,8 +16,8 @@ const COPY = {
 const MODULES = [
   { title: 'Verbal Intelligence', sub: 'Analogies & logic', image: IMG.sections.verbal },
   { title: 'Non-Verbal', sub: 'Patterns & spatial', image: IMG.sections.nonverbal },
-  { title: 'Academic', sub: 'Math & sciences', image: IMG.sections.academic },
-  { title: 'General Knowledge', sub: 'Affairs & geography', image: IMG.sections.gk }
+  { title: 'Academic & GK', sub: 'Math, sciences & affairs', image: IMG.sections.academic },
+  { title: 'ISSB & Training', sub: 'PFT, medical & board prep', image: IMG.sections.gk }
 ];
 
 function PasswordInput({ id, value, onChange, placeholder, minLength, autoComplete }) {

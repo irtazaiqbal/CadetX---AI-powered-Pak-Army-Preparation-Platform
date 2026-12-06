@@ -6,10 +6,12 @@ import { mcqApi } from './mcq.api';
 const STATUS_TONE = { uploaded: 'neutral', processing: 'warn', review: 'warn', completed: 'good', failed: 'off' };
 const STATUS_LABEL = { uploaded: 'Uploaded', processing: 'Processing', review: 'In review', completed: 'Completed', failed: 'Failed' };
 
-export default function StudyMaterial({ go }) {
+export default function StudyMaterial({ go, onChange }) {
   const [documents, setDocuments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [deletingId, setDeletingId] = useState(null);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -25,6 +27,25 @@ export default function StudyMaterial({ go }) {
 
   useEffect(() => { load(); }, [load]);
 
+  async function handleDelete(doc) {
+    const msg = `Delete "${doc.title}"? This will remove the uploaded PDF file, its pending review items, and ${doc.approvedCount || 0} published MCQs from this material.`;
+    if (!window.confirm(msg)) return;
+
+    setDeletingId(doc._id);
+    setError('');
+    setNotice('');
+    try {
+      const data = await mcqApi.deleteDocument(doc._id);
+      setDocuments(prev => prev.filter(item => item._id !== doc._id));
+      setNotice(data.message || 'Study material deleted.');
+      onChange?.();
+    } catch (err) {
+      setError(getErrorMessage(err, 'Could not delete study material.'));
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   return (
     <section className="card">
       <header className="card-head">
@@ -36,6 +57,7 @@ export default function StudyMaterial({ go }) {
       </header>
 
       {error && <div className="alert error" role="alert">{error}</div>}
+      {notice && <div className="alert success" role="status">{notice}</div>}
 
       {loading ? <p className="muted">Loading…</p> : documents.length === 0 ? (
         <Empty icon="file" title="No material uploaded" text="Uploaded PDFs will be listed here with their extraction status." />
@@ -43,7 +65,7 @@ export default function StudyMaterial({ go }) {
         <div className="table-wrap">
           <table className="table">
             <thead>
-              <tr><th>Title</th><th>Category</th><th>Status</th><th>Extracted</th><th>Approved</th><th>Rejected</th><th>Uploaded</th></tr>
+              <tr><th>Title</th><th>Category</th><th>Status</th><th>Extracted</th><th>Approved</th><th>Rejected</th><th>Uploaded</th><th /></tr>
             </thead>
             <tbody>
               {documents.map(doc => (
@@ -55,6 +77,16 @@ export default function StudyMaterial({ go }) {
                   <td>{doc.approvedCount}</td>
                   <td>{doc.rejectedCount}</td>
                   <td>{new Date(doc.createdAt).toLocaleDateString()}</td>
+                  <td>
+                    <button
+                      type="button"
+                      className="btn small danger-ghost"
+                      disabled={deletingId === doc._id}
+                      onClick={() => handleDelete(doc)}
+                    >
+                      {deletingId === doc._id ? 'Deleting…' : 'Delete'}
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>

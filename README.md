@@ -28,7 +28,7 @@ CadetX_Phase1/
 │           │   ├── review/          review queue, edit, approve, bulk approve, reject, validator
 │           │   └── questions/       published question bank & deletion
 │           └── initials/            INITIAL TEST MODULES
-│               └── general-knowledge/  modular book-wise GK practice & progress tracking
+│               └── academic/         15-MCQ sequential Academic (incl. GK) practice & progress
 └── frontend/
     ├── .env.example
     └── src/
@@ -88,10 +88,11 @@ Log out and in again to see the admin console.
 | Auth | `POST /api/auth/register`, `verify-otp`, `resend-otp`, `login`, `refresh`, `logout`, `forgot-password`, `reset-password`; `GET /api/auth/me` |
 | Admin | `GET /api/admin/users`, `PATCH /api/admin/users/:id/role`, `PATCH /api/admin/users/:id/status`, `GET /api/admin/audit-logs` |
 | Categories | `GET /api/categories`, `POST /api/categories` (admin) |
-| PDF | `POST /api/admin/pdf/upload` (multipart: `pdf`, `title`, `categoryId`), `GET /api/admin/pdf/documents` |
+| PDF | `POST /api/admin/pdf/upload` (multipart: `pdf`, `title`, `categoryId`), `GET /api/admin/pdf/documents`, `DELETE /api/admin/pdf/documents/:id` |
 | Review | `GET /api/admin/mcqs/pending`, `GET /api/admin/mcqs/stats`, `POST /api/admin/mcqs/approve-all`, `PUT /api/admin/mcqs/:id`, `POST /api/admin/mcqs/:id/approve`, `POST /api/admin/mcqs/:id/reject` |
 | Question bank | `GET /api/admin/questions?category=&search=&page=&limit=`, `DELETE /api/admin/questions/:id` |
-| Initials (GK) | `GET /api/initials/summary`, `GET /api/initials/gk/modules`, `GET /api/initials/gk/practice?module=`, `POST /api/initials/gk/submit` |
+| Initials | `GET /api/initials/summary`, `GET /api/initials/academic/practice`, `POST /api/initials/academic/submit` |
+| Eligibility | `GET /api/eligibility/latest`, `GET /api/eligibility/history`, `POST /api/eligibility/evaluate` |
 
 ## Notes
 - Set long random `JWT_ACCESS_SECRET` and `OTP_SECRET` values, use HTTPS in production and set `COOKIE_SECURE=true`.

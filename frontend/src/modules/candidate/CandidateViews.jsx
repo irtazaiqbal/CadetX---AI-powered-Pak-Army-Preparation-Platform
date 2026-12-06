@@ -1,15 +1,29 @@
 import { IMG } from '../../shared/assets';
-import { SECTIONS } from './candidate.data';
+import { ARMY_TRAINING_STAGES, SECTIONS } from './candidate.data';
 import { Avatar, Empty, Icon, Pill, Stat } from '../../shared/ui';
 
 function questionLabel(count) {
   return count === 0 ? 'No questions yet' : `${count} questions`;
 }
 
-export function CandidateOverview({ user, summary, go }) {
+const ISSB_DAYS = [
+  { day: 'Day 01', title: 'Arrival & Orientation', detail: 'Documentation check, biodata forms, chest number allotment, and briefing at ISSB center.' },
+  { day: 'Day 02', title: 'Psychologist Battery', detail: 'Word Association Test (WAT), Thematic Apperception Test (TAT), Sentence Completion, and Self-Description.' },
+  { day: 'Day 03', title: 'GTO Outdoor Tasks', detail: 'Group Discussion, Group Planning, Progressive Group Task, Half Group Task, and Individual Obstacles.' },
+  { day: 'Day 04', title: 'Command Task & Interview', detail: 'Deputy President Interview, Command Task, Final Group Task, and final board conference.' }
+];
+
+const PMA_TERMS = [
+  { term: '1st Term', focus: 'Basic Military Training', detail: 'Drill discipline, physical conditioning, turnout, field craft, and weapon safety.' },
+  { term: '2nd Term', focus: 'Tactical & Weapon Mastery', detail: 'Section/platoon tactics, night navigation, endurance marches, and firing ranges.' },
+  { term: '3rd Term', focus: 'Leadership & Academics', detail: 'Military history, leadership exercises, obstacle courses, and command appointments.' },
+  { term: '4th Term', focus: 'Commissioning & Parade', detail: 'Exercise Qiyadat, final tactical evaluations, and Passing-Out Parade at PMA Kakul.' }
+];
+
+export function CandidateOverview({ user, summary, assessment, go }) {
   const first = user?.name?.split(' ')[0] || 'Candidate';
   const hasTests = summary.testsCompleted > 0;
-  const gkProg = summary.gkProgress;
+  const eligStatus = assessment?.computed?.overallStatus;
 
   return (
     <>
@@ -17,12 +31,19 @@ export function CandidateOverview({ user, summary, go }) {
         <img className="banner-media" src={IMG.banner} alt="" />
         <div className="banner-scrim" />
         <div className="banner-copy">
-          <span className="banner-kicker"><span className="live-dot" />Initial Test Preparation</span>
+          <span className="banner-kicker"><span className="live-dot" />Pakistan Army Officer Training Portal</span>
           <h2>Welcome back, {first}</h2>
-          <p>{hasTests ? 'Pick up your next module and compare scores across chapters.' : 'Start Module 1 to build your General Knowledge score and track progress.'}</p>
-          <button className="btn brass has-arrow" onClick={() => go(summary.questionCounts.gk > 0 ? 'gk-practice' : 'practice')}>
-            Start practice <Icon name="arrow" size={16} />
-          </button>
+          <p>
+            Follow the official selection stages — start with Eligibility Check and Initials (Verbal, Non-Verbal, Academic MCQs, Physical, Medical &amp; Interview).
+          </p>
+          <div className="head-actions">
+            <button className="btn brass has-arrow" onClick={() => go('initials')}>
+              Open Initials <Icon name="arrow" size={16} />
+            </button>
+            <button className="btn ghost" onClick={() => go('eligibility')}>
+              {eligStatus ? `Eligibility: ${eligStatus}` : 'Run Eligibility Check'}
+            </button>
+          </div>
         </div>
         <div className="banner-profile">
           <Avatar user={user} size={46} ring />
@@ -33,71 +54,46 @@ export function CandidateOverview({ user, summary, go }) {
         </div>
       </section>
 
-      <div className="stats">
-        <Stat label="Tests completed" value={summary.testsCompleted} note={hasTests ? `${gkProg?.completedModules ?? 0} of ${gkProg?.totalModules ?? 0} modules` : 'None yet'} icon="practice" />
-        <Stat label="Average score" value={summary.averageScore == null ? '–' : `${summary.averageScore}%`} note={summary.bestScore == null ? 'Across all tests' : `Best: ${summary.bestScore}%`} icon="target" />
-        <Stat label="Accuracy" value={summary.accuracy == null ? '–' : `${summary.accuracy}%`} note="Correct answers" icon="check" />
-        <Stat label="Practice streak" value={`${summary.streakDays} ${summary.streakDays === 1 ? 'day' : 'days'}`} note="Consecutive days" icon="flame" />
-      </div>
-
-      {gkProg && gkProg.totalModules > 0 && (
-        <section className="card">
-          <header className="card-head">
-            <div>
-              <h3>Modular preparation progress</h3>
-              <p>
-                {gkProg.completedModules} of {gkProg.totalModules} General Knowledge modules completed ·{' '}
-                {gkProg.masteredQuestions} of {gkProg.totalQuestions} questions mastered
-              </p>
-            </div>
-            <button className="link" onClick={() => go('gk-practice')}>Open modules</button>
-          </header>
-
-          <div className="gk-book-bar-row">
-            <div className="gk-bar">
-              <div className="gk-bar-fill" style={{ width: `${gkProg.progressPercent}%` }} />
-            </div>
-            <span className="gk-book-pct">{gkProg.progressPercent}%</span>
+      <section className="card">
+        <header className="card-head">
+          <div>
+            <h3>Pakistan Army Selection &amp; Training Stages</h3>
+            <p>Four-stage pathway from AS&amp;RC Initials to commissioning at PMA Kakul</p>
           </div>
+          <button className="link" onClick={() => go('initials')}>Go to Initials</button>
+        </header>
 
-          <div className="gk-compare-list gk-overview-compare">
-            {gkProg.modules.slice(0, 6).map(mod => (
-              <div key={mod.moduleNumber} className="gk-compare-row">
-                <div className="gk-compare-label">
-                  <strong>{mod.title}</strong>
-                  <small>Q{mod.rangeStart}–{mod.rangeEnd}</small>
-                </div>
-                <div className="gk-compare-track">
-                  {mod.bestScore != null && <div className="gk-compare-best" style={{ width: `${mod.bestScore}%` }} />}
-                  {mod.latestScore != null && <div className="gk-compare-latest" style={{ width: `${mod.latestScore}%` }} />}
-                </div>
-                <div className="gk-compare-nums">
-                  {mod.latestScore != null ? (
-                    <>
-                      <span>Latest <b>{mod.latestScore}%</b></span>
-                      <span className="muted">Best {mod.bestScore}%</span>
-                    </>
-                  ) : (
-                    <span className="muted">Pending</span>
-                  )}
-                </div>
+        <div className="army-pathway">
+          {ARMY_TRAINING_STAGES.map(stage => (
+            <button
+              key={stage.step}
+              type="button"
+              className={`stage-card${stage.step === '01' ? ' is-active' : ''}`}
+              onClick={() => go(stage.id)}
+            >
+              <div className="stage-top">
+                <span className="stage-step">STAGE {stage.step}</span>
+                <Pill tone={stage.tone}>{stage.badge}</Pill>
               </div>
-            ))}
-          </div>
-        </section>
-      )}
+              <strong>{stage.title}</strong>
+              <p>{stage.summary}</p>
+            </button>
+          ))}
+        </div>
+      </section>
 
       <div className="two-col">
         <section className="card">
           <header className="card-head">
-            <div><h3>Practice sections</h3><p>Initial Test question categories</p></div>
+            <div><h3>Initials MCQ Categories</h3><p>Stage 01 computerized test subjects</p></div>
+            <button className="link" onClick={() => go('initials')}>View all Initial steps</button>
           </header>
           <div className="section-list">
             {SECTIONS.map(section => (
               <button
                 key={section.id}
                 className="section-row"
-                onClick={() => go(section.id === 'gk' && summary.questionCounts[section.id] > 0 ? 'gk-practice' : 'practice')}
+                onClick={() => go(section.id === 'academic' && summary.questionCounts[section.id] > 0 ? 'academic-practice' : 'initials')}
               >
                 <span className="section-thumb-wrap">
                   <img className="section-thumb" src={section.image} alt="" />
@@ -112,19 +108,16 @@ export function CandidateOverview({ user, summary, go }) {
 
         <section className="card">
           <header className="card-head">
-            <div><h3>Recent tests</h3><p>Your last five attempts</p></div>
-            {hasTests && <button className="link" onClick={() => go('results')}>View all</button>}
+            <div><h3>Recent sessions</h3><p>Your latest completed practice tests</p></div>
+            {hasTests && <button className="link" onClick={() => go('results')}>View results</button>}
           </header>
           {summary.recent.length === 0 ? (
-            <Empty icon="chart" title="No tests taken yet" text="Finished tests and their scores will be listed here." />
+            <Empty icon="chart" title="No sessions yet" text="Start Academic practice in Initials to see your completed sessions here." />
           ) : (
             <ul className="recent">
               {summary.recent.slice(0, 5).map(item => (
                 <li key={item.id}>
-                  <span>
-                    <strong>{item.section}</strong>
-                    {item.moduleTitle && <small className="cell-sub">{item.moduleTitle}</small>}
-                  </span>
+                  <strong>{item.section}</strong>
                   <span>{item.score}%</span>
                   <time>{new Date(item.takenAt).toLocaleDateString()}</time>
                 </li>
@@ -137,73 +130,126 @@ export function CandidateOverview({ user, summary, go }) {
   );
 }
 
-export function CandidatePractice({ summary, go }) {
+export function ArmyTrainingRoadmap({ go }) {
   return (
-    <section className="card">
-      <header className="card-head">
-        <div><h3>Practice</h3><p>Choose a section to practise. Questions are added once your administrator publishes them.</p></div>
-      </header>
-      <div className="tile-grid">
-        {SECTIONS.map(section => {
-          const count = summary.questionCounts[section.id];
-          const canStart = section.id === 'gk' && count > 0;
-          return (
-            <article key={section.id} className="tile">
-              <div className="tile-media">
-                <img src={section.image} alt="" />
-                <div className="tile-media-overlay">
-                  <span className="tile-badge"><Icon name={section.icon} size={16} /></span>
-                  <span className="tile-code">SEC-{section.code}</span>
-                </div>
-              </div>
-              <div className="tile-content">
-                <div className="tile-body">
-                  <strong>{section.label}</strong>
-                  <small>{section.hint}</small>
-                </div>
-                <div className="tile-foot">
-                  <Pill tone={count ? 'good' : 'neutral'}>{questionLabel(count)}</Pill>
-                  <button className="btn small" disabled={!canStart} onClick={() => canStart && go?.('gk-practice')}>
-                    Start
-                  </button>
-                </div>
-              </div>
+    <div className="stack">
+      <section className="initials-hero">
+        <div>
+          <span className="gk-result-kicker">Post-Initials Selection &amp; Academy Commissioning</span>
+          <h2>ISSB, Final Medical &amp; PMA Kakul</h2>
+          <p className="muted">
+            After clearing Stage 01 (Initials at AS&amp;RC), candidates progress through the 4-day ISSB board, CMH Final Medical, and 2-year PMA Long Course training.
+          </p>
+        </div>
+        <button type="button" className="btn brass has-arrow" onClick={() => go('initials')}>
+          Stage 01: Initials <Icon name="arrow" size={15} />
+        </button>
+      </section>
+
+      <section className="card">
+        <header className="card-head">
+          <div>
+            <h3>Stage 02 · ISSB 4-Day Selection Schedule</h3>
+            <p>Inter-Services Selection Board assessment across Psychologist, GTO, and Deputy President dimensions</p>
+          </div>
+          <Pill tone="warn">Next Phase</Pill>
+        </header>
+        <div className="issb-days">
+          {ISSB_DAYS.map(item => (
+            <article key={item.day} className="issb-day-card">
+              <span className="stage-step">{item.day}</span>
+              <strong>{item.title}</strong>
+              <p>{item.detail}</p>
             </article>
-          );
-        })}
+          ))}
+        </div>
+      </section>
+
+      <div className="two-col">
+        <section className="card">
+          <header className="card-head">
+            <div>
+              <h3>Stage 03 · Final Medical Board (CMH)</h3>
+              <p>Conducted for ISSB-recommended candidates before final merit selection</p>
+            </div>
+          </header>
+          <dl className="facts">
+            <div><dt>Medical Board</dt><dd className="no-cap">Detailed specialist checkup at Combined Military Hospital (CMH)</dd></div>
+            <div><dt>Specialists</dt><dd className="no-cap">Ophthalmology, ENT, Surgical, Medical &amp; Orthopedic review</dd></div>
+            <div><dt>Merit List</dt><dd className="no-cap">GHQ compiles final merit from ISSB score, academics &amp; medical fitness</dd></div>
+            <div><dt>Joining</dt><dd className="no-cap">Issuance of PMA Long Course joining instructions</dd></div>
+          </dl>
+        </section>
+
+        <section className="card">
+          <header className="card-head">
+            <div>
+              <h3>Stage 04 · PMA Kakul (4 Terms / 2 Years)</h3>
+              <p>Gentleman Cadet progression to commission as Second Lieutenant</p>
+            </div>
+          </header>
+          <div className="pma-terms">
+            {PMA_TERMS.map(item => (
+              <div key={item.term} className="pma-term-row">
+                <span className="pma-term-badge">{item.term}</span>
+                <div>
+                  <strong>{item.focus}</strong>
+                  <small>{item.detail}</small>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
       </div>
-    </section>
+    </div>
   );
 }
 
 export function CandidateResults({ summary }) {
-  const gkProg = summary.gkProgress;
+  const acad = summary.academicProgress || { totalQuestions: 0, practicedUnique: 0, remainingQuestions: 0, completionPercent: 0 };
+
   return (
     <div className="stack">
       <div className="stats">
-        <Stat label="Tests completed" value={summary.testsCompleted} note="Total submissions" icon="practice" />
-        <Stat label="Average score" value={summary.averageScore == null ? '–' : `${summary.averageScore}%`} note="Mean across attempts" icon="target" />
+        <Stat label="Sessions completed" value={summary.testsCompleted} note="15-MCQ practice sets" icon="practice" />
+        <Stat label="Average score" value={summary.averageScore == null ? '–' : `${summary.averageScore}%`} note="Across all sessions" icon="target" />
         <Stat label="Best score" value={summary.bestScore == null ? '–' : `${summary.bestScore}%`} note="Personal high" icon="flame" />
-        <Stat label="Modules completed" value={gkProg ? `${gkProg.completedModules} / ${gkProg.totalModules}` : '0 / 0'} note={`${gkProg?.masteredQuestions ?? 0} questions mastered`} icon="book" />
+        <Stat label="Academic MCQs covered" value={`${acad.practicedUnique} / ${acad.totalQuestions}`} note={`${acad.completionPercent}% of question bank`} icon="book" />
       </div>
+
+      {acad.totalQuestions > 0 && (
+        <section className="card">
+          <header className="card-head">
+            <div>
+              <h3>Academic Question Bank Coverage</h3>
+              <p>
+                {acad.practicedUnique} of {acad.totalQuestions} published Academic MCQs practiced · {acad.remainingQuestions} new MCQs remaining
+              </p>
+            </div>
+            <Pill tone={acad.completionPercent === 100 ? 'good' : 'neutral'}>{acad.completionPercent}%</Pill>
+          </header>
+          <div className="gk-bar">
+            <div className="gk-bar-fill" style={{ width: `${acad.completionPercent}%` }} />
+          </div>
+        </section>
+      )}
 
       <section className="card">
         <header className="card-head">
-          <div><h3>Results</h3><p>Every finished module attempt, newest first — compare scores across modules</p></div>
+          <div><h3>Session history</h3><p>Every completed 15-MCQ practice session, newest first</p></div>
         </header>
         {summary.recent.length === 0 ? (
-          <Empty icon="chart" title="No results yet" text="Complete a practice test and your score, accuracy and module progress will show here." />
+          <Empty icon="chart" title="No results yet" text="Complete a practice session and your score, accuracy and progress will show here." />
         ) : (
           <div className="table-wrap">
             <table className="table">
-              <thead><tr><th>Date</th><th>Section</th><th>Module</th><th>Correct</th><th>Score</th><th>Accuracy</th></tr></thead>
+              <thead><tr><th>Date</th><th>Category</th><th>Correct</th><th>Score</th><th>Accuracy</th></tr></thead>
               <tbody>
                 {summary.recent.map(item => (
                   <tr key={item.id}>
                     <td>{new Date(item.takenAt).toLocaleDateString()}</td>
                     <td>{item.section}</td>
-                    <td><Pill tone="neutral">{item.moduleTitle || `Module ${item.moduleNumber || 1}`}</Pill></td>
-                    <td>{item.correctCount ?? '–'} / {item.totalQuestions ?? 10}</td>
+                    <td>{item.correctCount ?? '–'} / {item.totalQuestions ?? 15}</td>
                     <td>
                       <Pill tone={item.score >= 70 ? 'good' : item.score >= 50 ? 'warn' : 'off'}>
                         {item.score}%

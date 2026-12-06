@@ -28,6 +28,7 @@ app.use('/api/auth', require('./modules/auth'));   // login system
 app.use('/api/admin', require('./modules/admin')); // users + audit logs (admin only)
 app.use('/api', require('./modules/mcq'));         // categories, PDF upload, MCQ review, question bank
 app.use('/api/initials', require('./modules/initials')); // initial test preparation modules
+app.use('/api/eligibility', require('./modules/eligibility')); // candidate eligibility assessment
 
 // These two MUST stay last, after every route.
 app.use(notFound);

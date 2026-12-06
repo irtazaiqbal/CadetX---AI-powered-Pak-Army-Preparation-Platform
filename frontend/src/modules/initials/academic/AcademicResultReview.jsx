@@ -8,9 +8,9 @@ function formatDuration(seconds = 0) {
   return `${mins}m ${secs}s`;
 }
 
-export default function GKResultReview({ outcome, onRetry, onNextModule, onAllModules, onBack }) {
+export default function AcademicResultReview({ outcome, onNextBatch, onBack }) {
   const [filter, setFilter] = useState('all');
-  const { summary, results, moduleTitle, comparison, nextModule } = outcome;
+  const { summary, progress, results } = outcome;
 
   const filtered = useMemo(() => {
     if (filter === 'correct') return results.filter(item => item.isCorrect);
@@ -25,22 +25,17 @@ export default function GKResultReview({ outcome, onRetry, onNextModule, onAllMo
     <div className="gk-result">
       <section className="gk-result-banner">
         <div>
-          <span className="gk-result-kicker">Practice Result · {moduleTitle || 'General Knowledge'}</span>
+          <span className="gk-result-kicker">Session Complete · Academic (Includes General Knowledge)</span>
           <h3>
             You scored {summary.score}% ({summary.correctCount} of {summary.totalQuestions} correct)
           </h3>
           <p className="muted">
-            {comparison
-              ? `Previous attempt on ${moduleTitle}: ${comparison.previousScore}% (${comparison.scoreDelta >= 0 ? `+${comparison.scoreDelta}%` : `${comparison.scoreDelta}%`} change).`
-              : `First completed attempt on ${moduleTitle}. Review every verified answer below.`}
+            {progress
+              ? `${progress.practicedUnique} of ${progress.totalAvailable} Academic MCQs practiced (${progress.completionPercent}%).`
+              : 'Review all answers and explanations below.'}
           </p>
         </div>
         <div className="gk-result-actions">
-          {comparison && (
-            <Pill tone={comparison.scoreDelta > 0 ? 'good' : comparison.scoreDelta < 0 ? 'off' : 'neutral'}>
-              {comparison.scoreDelta > 0 ? `+${comparison.scoreDelta}% vs previous` : comparison.scoreDelta < 0 ? `${comparison.scoreDelta}% vs previous` : 'Same as previous'}
-            </Pill>
-          )}
           <Pill tone={tone}>{summary.score >= 70 ? 'Strong readiness' : summary.score >= 50 ? 'Developing' : 'Needs revision'}</Pill>
         </div>
       </section>
@@ -48,7 +43,7 @@ export default function GKResultReview({ outcome, onRetry, onNextModule, onAllMo
       <div className="stats">
         <div className="stat">
           <div className="stat-top">
-            <span className="stat-label">Final score</span>
+            <span className="stat-label">Session score</span>
             <span className="stat-icon"><Icon name="target" size={16} /></span>
           </div>
           <div className="stat-value">{summary.score}%</div>
@@ -76,7 +71,9 @@ export default function GKResultReview({ outcome, onRetry, onNextModule, onAllMo
             <span className="stat-icon"><Icon name="clock" size={16} /></span>
           </div>
           <div className="stat-value">{formatDuration(summary.durationSeconds)}</div>
-          <div className="stat-note">Elapsed duration</div>
+          <div className="stat-note">
+            {progress ? `${progress.remainingQuestions} new MCQs remaining` : 'Elapsed duration'}
+          </div>
         </div>
       </div>
 
@@ -152,19 +149,11 @@ export default function GKResultReview({ outcome, onRetry, onNextModule, onAllMo
         </div>
 
         <footer className="actions gk-result-foot">
-          {nextModule && (
-            <button type="button" className="btn brass has-arrow" onClick={() => onNextModule(nextModule)}>
-              Next: Module {nextModule} <Icon name="arrow" size={15} />
-            </button>
-          )}
-          <button type="button" className="btn primary" onClick={onRetry}>
-            <Icon name="refresh" size={15} /> Retry {moduleTitle || 'module'}
-          </button>
-          <button type="button" className="btn ghost" onClick={onAllModules}>
-            All modules
+          <button type="button" className="btn brass has-arrow" onClick={onNextBatch}>
+            Practice next 15 MCQs <Icon name="arrow" size={15} />
           </button>
           <button type="button" className="btn ghost" onClick={onBack}>
-            Back to practice
+            Back to Initials
           </button>
         </footer>
       </section>

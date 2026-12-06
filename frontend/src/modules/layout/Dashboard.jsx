@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getErrorMessage } from '../../api/client';
 import { IMG } from '../../shared/assets';
-import { Avatar, Icon } from '../../shared/ui';
+import { Avatar, Icon, Spinner } from '../../shared/ui';
 
-import { CandidateOverview, CandidatePractice, CandidateResults, Profile } from '../candidate/CandidateViews';
+import { ArmyTrainingRoadmap, CandidateOverview, CandidateResults, Profile } from '../candidate/CandidateViews';
 import { loadCandidateSummary } from '../candidate/candidate.data';
-import { GKPractice } from '../initials';
+import { EligibilityPage, eligibilityApi } from '../eligibility';
+import { AcademicPractice, InitialsHub } from '../initials';
 
 import { AdminLogs, AdminOverview, AdminUsers } from '../admin';
 import { adminApi } from '../admin/admin.api';
@@ -13,8 +14,10 @@ import { adminApi } from '../admin/admin.api';
 import { MCQReview, PDFUpload, QuestionBank, StudyMaterial, mcqApi } from '../mcq';
 
 const CANDIDATE_MENU = [
+  { id: 'eligibility', icon: 'review', label: 'Eligibility Check' },
   { id: 'overview', icon: 'home', label: 'Overview' },
-  { id: 'practice', icon: 'practice', label: 'Practice' },
+  { id: 'initials', icon: 'shield', label: 'Initials' },
+  { id: 'issb', icon: 'target', label: 'ISSB & Training' },
   { id: 'results', icon: 'chart', label: 'Results' },
   { id: 'profile', icon: 'user', label: 'Profile' }
 ];
@@ -36,10 +39,12 @@ export default function Dashboard({ user, onLogout }) {
   const isAdmin = user?.role === 'admin';
   const menu = isAdmin ? ADMIN_MENU : CANDIDATE_MENU;
 
-  const [active, setActive] = useState('overview');
+  const [active, setActive] = useState(isAdmin ? 'overview' : 'eligibility');
   const [navOpen, setNavOpen] = useState(false);
 
   const [summary, setSummary] = useState(EMPTY_SUMMARY);
+  const [assessment, setAssessment] = useState(null);
+  const [checkingElig, setCheckingElig] = useState(!isAdmin);
   const [pipeline, setPipeline] = useState(EMPTY_PIPELINE);
   const [users, setUsers] = useState([]);
   const [logs, setLogs] = useState([]);
@@ -77,9 +82,27 @@ export default function Dashboard({ user, onLogout }) {
   }, []);
 
   useEffect(() => {
-    if (isAdmin) loadAdminData();
-    else refreshCandidateSummary();
-  }, [isAdmin, loadAdminData, refreshCandidateSummary]);
+    if (isAdmin) {
+      loadAdminData();
+      return;
+    }
+
+    let alive = true;
+    setCheckingElig(true);
+    Promise.all([
+      loadCandidateSummary(),
+      eligibilityApi.getLatest().catch(() => ({ assessment: null }))
+    ]).then(([summaryData, eligData]) => {
+      if (!alive) return;
+      setSummary(summaryData);
+      setAssessment(eligData?.assessment || null);
+      // First thing after login: open Eligibility Check if not yet completed, otherwise show Overview.
+      setActive(eligData?.assessment ? 'overview' : 'eligibility');
+      setCheckingElig(false);
+    });
+
+    return () => { alive = false; };
+  }, [isAdmin, loadAdminData]);
 
   function go(id) {
     setActive(id);
@@ -118,7 +141,7 @@ export default function Dashboard({ user, onLogout }) {
         case 'users':
           return <AdminUsers users={users} loading={loading} onRole={changeRole} onStatus={changeStatus} onRefresh={loadAdminData} currentId={user.id} />;
         case 'materials':
-          return <StudyMaterial go={go} />;
+          return <StudyMaterial go={go} onChange={refreshPipeline} />;
         case 'pdf-upload':
           return <PDFUpload onChange={refreshPipeline} go={go} />;
         case 'review':
@@ -132,24 +155,46 @@ export default function Dashboard({ user, onLogout }) {
       }
     }
 
+    if (checkingElig) {
+      return (
+        <section className="card gk-state-card" role="status">
+          <Spinner size={22} />
+          <p className="muted">Loading your training profile…</p>
+        </section>
+      );
+    }
+
     switch (active) {
-      case 'practice':
-        return <CandidatePractice summary={summary} go={go} />;
-      case 'gk-practice':
-        return <GKPractice onBack={() => go('practice')} onComplete={refreshCandidateSummary} />;
+      case 'eligibility':
+        return (
+          <EligibilityPage
+            user={user}
+            assessment={assessment}
+            onUpdated={saved => setAssessment(saved)}
+            go={go}
+          />
+        );
+      case 'initials':
+        return <InitialsHub summary={summary} go={go} />;
+      case 'academic-practice':
+        return <AcademicPractice onBack={() => go('initials')} onComplete={refreshCandidateSummary} />;
+      case 'issb':
+        return <ArmyTrainingRoadmap go={go} />;
       case 'results':
         return <CandidateResults summary={summary} />;
       case 'profile':
         return <Profile user={user} />;
       default:
-        return <CandidateOverview user={user} summary={summary} go={go} />;
+        return <CandidateOverview user={user} summary={summary} assessment={assessment} go={go} />;
     }
   }
 
-  const navActive = active === 'gk-practice' ? 'practice' : active;
-  const title = active === 'gk-practice'
-    ? 'General Knowledge Practice'
-    : menu.find(item => item.id === active)?.label;
+  const navActive = active === 'academic-practice' ? 'initials' : active;
+  const title = active === 'academic-practice'
+    ? 'Academic Practice'
+    : active === 'initials'
+      ? 'Initials — AS&RC Preparation'
+      : menu.find(item => item.id === active)?.label;
 
   return (
     <div className={`shell${navOpen ? ' nav-open' : ''}`}>
@@ -158,11 +203,11 @@ export default function Dashboard({ user, onLogout }) {
           <img src={IMG.emblem} alt="" width="30" height="30" />
           <div>
             <strong>CadetX</strong>
-            <span>{isAdmin ? 'Admin console' : 'Candidate portal'}</span>
+            <span>{isAdmin ? 'Admin console' : 'Pak Army Training'}</span>
           </div>
         </div>
 
-        <span className="side-section-label">{isAdmin ? 'Administration' : 'Workspace'}</span>
+        <span className="side-section-label">{isAdmin ? 'Administration' : 'Training Portal'}</span>
         <nav className="side-nav" aria-label="Main">
           {menu.map(item => (
             <button

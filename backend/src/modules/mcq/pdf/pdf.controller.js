@@ -3,8 +3,11 @@ const mongoose = require('mongoose');
 
 const PDFDocument = require('./PDFDocument');
 const MCQImport = require('../review/MCQImport');
+const ReviewLog = require('../review/ReviewLog');
+const Question = require('../questions/Question');
 const Category = require('../categories/Category');
 const { extractMCQs, calculateHash } = require('./pdf-mcq.service');
+const audit = require('../../../shared/utils/audit');
 
 const discard = filePath => (filePath ? fs.unlink(filePath).catch(() => {}) : Promise.resolve());
 
@@ -142,4 +145,37 @@ async function getPDFDocuments(req, res, next) {
   }
 }
 
-module.exports = { uploadPDF, getPDFDocuments };
+async function deletePDFDocument(req, res, next) {
+  try {
+    const document = await PDFDocument.findById(req.params.id).select('+filePath');
+    if (!document) return res.status(404).json({ message: 'Study material not found.' });
+
+    const importIds = await MCQImport.find({ document: document._id }).distinct('_id');
+
+    const [questionResult, importResult] = await Promise.all([
+      Question.deleteMany({ 'source.document': document._id }),
+      MCQImport.deleteMany({ document: document._id }),
+      importIds.length ? ReviewLog.deleteMany({ importRecord: { $in: importIds } }) : Promise.resolve()
+    ]);
+
+    await document.deleteOne();
+    await discard(document.filePath);
+
+    await audit(req, 'PDF_DELETED', req.user._id, {
+      documentId: document._id,
+      title: document.title,
+      removedImports: importResult.deletedCount || 0,
+      removedQuestions: questionResult.deletedCount || 0
+    });
+
+    res.json({
+      message: `Deleted "${document.title}".`,
+      removedImports: importResult.deletedCount || 0,
+      removedQuestions: questionResult.deletedCount || 0
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { uploadPDF, getPDFDocuments, deletePDFDocument };

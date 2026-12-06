@@ -1,1 +1,2 @@
-export { GKPractice, gkApi } from './general-knowledge';
+export { default as InitialsHub } from './InitialsHub';
+export { AcademicPractice, academicApi } from './academic';

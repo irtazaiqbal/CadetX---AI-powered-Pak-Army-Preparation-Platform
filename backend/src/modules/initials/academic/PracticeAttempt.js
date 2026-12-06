@@ -13,10 +13,8 @@ const attemptItemSchema = new mongoose.Schema(
 const practiceAttemptSchema = new mongoose.Schema(
   {
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
-    section: { type: String, required: true, default: 'general-knowledge', index: true },
-    sectionLabel: { type: String, required: true, default: 'General Knowledge' },
-    moduleNumber: { type: Number, min: 1, default: 1, index: true },
-    moduleTitle: { type: String, default: 'Module 1' },
+    section: { type: String, required: true, default: 'academic', index: true },
+    sectionLabel: { type: String, required: true, default: 'Academic' },
     totalQuestions: { type: Number, required: true, min: 1 },
     answeredCount: { type: Number, required: true, min: 0 },
     correctCount: { type: Number, required: true, min: 0 },
@@ -29,6 +27,6 @@ const practiceAttemptSchema = new mongoose.Schema(
 );
 
 practiceAttemptSchema.index({ user: 1, createdAt: -1 });
-practiceAttemptSchema.index({ user: 1, section: 1, moduleNumber: 1, createdAt: -1 });
+practiceAttemptSchema.index({ user: 1, section: 1, createdAt: -1 });
 
 module.exports = mongoose.model('PracticeAttempt', practiceAttemptSchema);
