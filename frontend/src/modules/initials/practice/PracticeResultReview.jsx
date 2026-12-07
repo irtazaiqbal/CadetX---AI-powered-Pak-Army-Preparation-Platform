@@ -8,7 +8,7 @@ function formatDuration(seconds = 0) {
   return `${mins}m ${secs}s`;
 }
 
-export default function AcademicResultReview({ outcome, onNextBatch, onBack }) {
+export default function PracticeResultReview({ sectionLabel, subtitle, outcome, onNextBatch, onBack }) {
   const [filter, setFilter] = useState('all');
   const { summary, progress, results } = outcome;
 
@@ -25,13 +25,13 @@ export default function AcademicResultReview({ outcome, onNextBatch, onBack }) {
     <div className="gk-result">
       <section className="gk-result-banner">
         <div>
-          <span className="gk-result-kicker">Session Complete · Academic (Includes General Knowledge)</span>
+          <span className="gk-result-kicker">Session Complete · {subtitle || sectionLabel}</span>
           <h3>
             You scored {summary.score}% ({summary.correctCount} of {summary.totalQuestions} correct)
           </h3>
           <p className="muted">
             {progress
-              ? `${progress.practicedUnique} of ${progress.totalAvailable} Academic MCQs practiced (${progress.completionPercent}%).`
+              ? `${progress.practicedUnique} of ${progress.totalAvailable} ${sectionLabel} MCQs practiced (${progress.completionPercent}%).`
               : 'Review all answers and explanations below.'}
           </p>
         </div>

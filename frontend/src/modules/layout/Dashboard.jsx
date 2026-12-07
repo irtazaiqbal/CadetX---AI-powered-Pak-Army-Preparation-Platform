@@ -5,10 +5,9 @@ import './sidebar.css';
 
 import { ArmyTrainingRoadmap, CandidateResults, Profile } from '../candidate/CandidateViews';
 import CandidateOverview from '../candidate/CandidateOverview';
-import FitnessPage from '../fitness/FitnessPage';
 import { loadCandidateSummary } from '../candidate/candidate.data';
 import { EligibilityPage, eligibilityApi } from '../eligibility';
-import { AcademicPractice, InitialsHub } from '../initials';
+import { AcademicPractice, InitialsHub, VerbalPractice } from '../initials';
 
 import { AdminLogs, AdminOverview, AdminUsers } from '../admin';
 import { adminApi } from '../admin/admin.api';
@@ -19,7 +18,6 @@ const CANDIDATE_MENU = [
   { id: 'overview', icon: 'home', label: 'Overview' },
   { id: 'eligibility', icon: 'review', label: 'Eligibility Check' },
   { id: 'initials', icon: 'shield', label: 'Initials' },
-  { id: 'fitness', icon: 'flame', label: 'Fitness' },
   { id: 'issb', icon: 'target', label: 'ISSB & Training' },
   { id: 'results', icon: 'chart', label: 'Results' },
   { id: 'profile', icon: 'user', label: 'Profile' }
@@ -40,7 +38,7 @@ const EMPTY_PIPELINE = { materials: 0, pendingReview: 0, approved: 0, rejected: 
 const COLLAPSE_KEY = 'cadetx.sidebarCollapsed';
 
 // Candidate pages that open only after an "Eligible" result in the Eligibility Check.
-const LOCKED_PAGES = ['initials', 'academic-practice', 'issb', 'fitness'];
+const LOCKED_PAGES = ['initials', 'academic-practice', 'verbal-practice', 'issb'];
 
 function LockIcon({ size = 13 }) {
   return (
@@ -66,6 +64,8 @@ export default function Dashboard({ user, onLogout }) {
   const [collapsed, setCollapsed] = useState(readCollapsed);
   // Why the candidate was sent to Eligibility Check: 'required' (no check yet) or 'not-eligible'.
   const [eligGate, setEligGate] = useState(null);
+  // Optional part of a page to scroll to, e.g. go('initials', 'fitness') opens Initials at the PFT section.
+  const [focus, setFocus] = useState(null);
 
   const [summary, setSummary] = useState(EMPTY_SUMMARY);
   const [assessment, setAssessment] = useState(null);
@@ -138,7 +138,7 @@ export default function Dashboard({ user, onLogout }) {
   const isEligible = assessment?.computed?.overallStatus === 'Eligible';
   const modulesLocked = !isAdmin && !isEligible;
 
-  function go(id) {
+  function go(id, section = null) {
     setNavOpen(false);
     setError('');
     setNotice('');
@@ -151,6 +151,7 @@ export default function Dashboard({ user, onLogout }) {
     }
 
     setEligGate(null);
+    setFocus(section);
     setActive(id);
   }
 
@@ -214,7 +215,7 @@ export default function Dashboard({ user, onLogout }) {
             {eligGate === 'required' && (
               <div className="alert warn elig-gate" role="alert">
                 <strong>Eligibility Check required</strong>
-                Complete the Eligibility Check below. Initials, Fitness, ISSB &amp; Training and the practice tests unlock once you are found Eligible.
+                Complete the Eligibility Check below. Initials (including the Fitness preparation), ISSB &amp; Training and the practice tests unlock once you are found Eligible.
               </div>
             )}
             {eligGate === 'not-eligible' && (
@@ -232,11 +233,11 @@ export default function Dashboard({ user, onLogout }) {
           </>
         );
       case 'initials':
-        return <InitialsHub summary={summary} go={go} />;
+        return <InitialsHub summary={summary} go={go} focus={focus} />;
       case 'academic-practice':
         return <AcademicPractice onBack={() => go('initials')} onComplete={refreshCandidateSummary} />;
-      case 'fitness':
-        return <FitnessPage go={go} />;
+      case 'verbal-practice':
+        return <VerbalPractice onBack={() => go('initials')} onComplete={refreshCandidateSummary} />;
       case 'issb':
         return <ArmyTrainingRoadmap go={go} />;
       case 'results':
@@ -248,12 +249,14 @@ export default function Dashboard({ user, onLogout }) {
     }
   }
 
-  const navActive = active === 'academic-practice' ? 'initials' : active;
+  const navActive = active === 'academic-practice' || active === 'verbal-practice' ? 'initials' : active;
   const title = active === 'academic-practice'
     ? 'Academic Practice'
-    : active === 'initials'
-      ? 'Initials — AS&RC Preparation'
-      : menu.find(item => item.id === active)?.label;
+    : active === 'verbal-practice'
+      ? 'Verbal Intelligence Practice'
+      : active === 'initials'
+        ? 'Initials — AS&RC Preparation'
+        : menu.find(item => item.id === active)?.label;
 
   return (
     <div className={`app-shell${collapsed ? ' is-collapsed' : ''}${navOpen ? ' nav-open' : ''}`}>

@@ -8,7 +8,7 @@ import './overview.css';
  * e.g.  image: '/images/stage-initials.jpg'.  While `image` is empty a placeholder is shown.
  */
 /*
- * Fitness module card on the Overview page.
+ * Fitness card on the Overview page. It opens Initials at Part 2 (Physical Fitness Test).
  * IMAGE: write a path such as '/images/fitness.jpg' in FITNESS_MODULE.image (empty = placeholder).
  */
 const FITNESS_MODULE = {
@@ -218,7 +218,7 @@ export default function CandidateOverview({ user, summary, assessment, locked = 
                   <div className="ov-rail" aria-hidden="true">
                     <span className="ov-node ov-node-sub"><Icon name="flame" size={16} /></span>
                   </div>
-                  <button type="button" className="ov-stage-card" onClick={() => go('fitness')}>
+                  <button type="button" className="ov-stage-card" onClick={() => go('initials', 'fitness')}>
                     <div className="ov-stage-media">
                       <ImageSlot src={FITNESS_MODULE.image} label="Fitness preparation" />
                       {locked && <span className="ov-media-lock"><LockIcon size={20} /></span>}
@@ -228,7 +228,7 @@ export default function CandidateOverview({ user, summary, assessment, locked = 
                         <span className="ov-stage-step">STAGE 01 · PHYSICAL TEST</span>
                         {locked
                           ? <span className="ov-locked-pill"><LockIcon size={12} /> Locked</span>
-                          : <Pill tone="good">Preparation module</Pill>}
+                          : <Pill tone="good">Part of Initials</Pill>}
                       </div>
                       <h4>Fitness Preparation</h4>
                       <p className="ov-stage-sub">Five mandatory events — pass all five</p>
@@ -238,7 +238,7 @@ export default function CandidateOverview({ user, summary, assessment, locked = 
                         ))}
                       </ul>
                       <span className="ov-stage-cta">
-                        {locked ? 'Unlock with Eligibility Check' : 'Open Fitness module'} <Icon name="arrow" size={14} />
+                        {locked ? 'Unlock with Eligibility Check' : 'Open in Initials'} <Icon name="arrow" size={14} />
                       </span>
                     </div>
                   </button>

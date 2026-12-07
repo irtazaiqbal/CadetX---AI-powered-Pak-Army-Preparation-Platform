@@ -1949,7 +1949,6 @@ form input:focus {
   gap: 3px;
 }
 
-.initials-wrap { display: grid; gap: 18px; }
 
 .initials-hero {
   display: flex;
@@ -1967,45 +1966,7 @@ form input:focus {
 .initials-hero h2 { font-size: 20px; font-weight: 600; color: var(--ink); }
 .initials-hero p { font-size: 13.5px; margin-top: 4px; max-width: 62ch; }
 
-.initials-steps-bar {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-.initials-step-pill {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 13px 16px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-xs);
-}
-.initials-step-num {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-sm);
-  background: var(--brand-50);
-  border: 1px solid var(--brand-100);
-  color: var(--brand-800);
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  font-weight: 600;
-  display: grid;
-  place-items: center;
-  flex: none;
-}
-.initials-step-pill strong { display: block; font-size: 13.5px; color: var(--ink); }
-.initials-step-pill small { display: block; font-size: 12px; color: var(--muted); }
 
-.initials-spec-tag {
-  display: inline-block;
-  margin-top: 4px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--brand-700);
-}
 
 .checklist-grid {
   display: grid;
@@ -2102,41 +2063,13 @@ form input:focus {
   .army-pathway, .issb-days { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {
-  .army-pathway, .issb-days, .initials-steps-bar { grid-template-columns: 1fr; }
+  .army-pathway, .issb-days { grid-template-columns: 1fr; }
 }
 
-/* ---------- 3-column MCQ grid & clean PFT cards ---------- */
+/* ---------- 3-column MCQ grid ---------- */
 .tile-grid.three-cols {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.pft-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 12px;
-}
-.pft-card {
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface-subtle);
-  display: grid;
-  gap: 6px;
-  transition: border-color 0.18s ease, transform 0.18s var(--ease-out), background-color 0.18s ease;
-}
-.pft-card:hover {
-  border-color: var(--brand-700);
-  background: var(--surface);
-  transform: translateY(-2px);
-}
-.pft-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.pft-top strong { font-size: 13.5px; color: var(--ink); }
-.pft-card small { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
 
 @media (max-width: 960px) {
   .tile-grid.three-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }

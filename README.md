@@ -91,7 +91,7 @@ Log out and in again to see the admin console.
 | PDF | `POST /api/admin/pdf/upload` (multipart: `pdf`, `title`, `categoryId`), `GET /api/admin/pdf/documents`, `DELETE /api/admin/pdf/documents/:id` |
 | Review | `GET /api/admin/mcqs/pending`, `GET /api/admin/mcqs/stats`, `POST /api/admin/mcqs/approve-all`, `PUT /api/admin/mcqs/:id`, `POST /api/admin/mcqs/:id/approve`, `POST /api/admin/mcqs/:id/reject` |
 | Question bank | `GET /api/admin/questions?category=&search=&page=&limit=`, `DELETE /api/admin/questions/:id` |
-| Initials | `GET /api/initials/summary`, `GET /api/initials/academic/practice`, `POST /api/initials/academic/submit` |
+| Initials | `GET /api/initials/summary`, `GET /api/initials/academic/practice`, `POST /api/initials/academic/submit`, `GET /api/initials/verbal/practice`, `POST /api/initials/verbal/submit` |
 | Eligibility | `GET /api/eligibility/latest`, `GET /api/eligibility/history`, `POST /api/eligibility/evaluate` |
 
 ## Notes

@@ -7,7 +7,7 @@ function formatClock(seconds) {
   return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
-export default function AcademicSession({ questions, meta, submitting, onSubmit }) {
+export default function PracticeSession({ title, defaultCategoryLabel, questions, meta, submitting, onSubmit }) {
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState({});
   const [elapsed, setElapsed] = useState(0);
@@ -60,7 +60,7 @@ export default function AcademicSession({ questions, meta, submitting, onSubmit 
       <div className="gk-progress-card">
         <div className="gk-progress-top">
           <div className="gk-progress-meta">
-            <strong>Academic Practice · Question {index + 1} of {total}</strong>
+            <strong>{title} · Question {index + 1} of {total}</strong>
             <span className="muted">
               {answeredCount}/{total} answered · {meta.practicedUnique}/{meta.totalAvailable} unique MCQs covered
             </span>
@@ -97,7 +97,7 @@ export default function AcademicSession({ questions, meta, submitting, onSubmit 
       <article key={current._id} className="gk-question-card">
         <header className="gk-question-head">
           <div className="gk-tags">
-            <Pill tone="neutral">{current.subcategory?.name || current.category?.name || 'Academic'}</Pill>
+            <Pill tone="neutral">{current.subcategory?.name || current.category?.name || defaultCategoryLabel}</Pill>
             {current.difficulty && current.difficulty !== 'unclassified' && (
               <Pill tone="warn">{current.difficulty}</Pill>
             )}

@@ -11,7 +11,7 @@ export const SECTIONS = [
     code: '01',
     label: 'Verbal intelligence',
     hint: 'Analogies, synonyms, coding-decoding & sentence logic',
-    spec: '84 MCQs · 30 min',
+    spec: '15 MCQs / session',
     icon: 'book',
     image: IMG.sections.verbal
   },
@@ -70,29 +70,6 @@ export const ARMY_TRAINING_STAGES = [
   }
 ];
 
-export const INITIAL_PFT_TESTS = [
-  { id: 'run', title: '1.6 km (1 Mile) Run', standard: 'Within 8 minutes', detail: 'Timed endurance run on track.' },
-  { id: 'pullups', title: 'Pull-ups', standard: 'Minimum 3 reps', detail: 'Full dead-hang chin-over-bar repetitions.' },
-  { id: 'pushups', title: 'Push-ups', standard: 'Minimum 15 reps / 2 min', detail: 'Controlled posture with full chest-down reps.' },
-  { id: 'situps', title: 'Sit-ups (Crunches)', standard: 'Minimum 20 reps / 2 min', detail: 'Hands behind head, elbows touching knees.' },
-  { id: 'ditch', title: 'Ditch Crossing', standard: '7 ft 4 in × 7 ft 4 in', detail: 'Clean running leap across standard obstacle ditch.' }
-];
-
-export const INITIAL_MEDICAL_CHECKS = [
-  { label: 'Minimum height', value: "5'4\" (162.5 cm) for PMA Long Course" },
-  { label: 'Body weight & BMI', value: 'Proportionate to height and age per military chart' },
-  { label: 'Visual acuity', value: '6/6 (glasses permitted within prescribed limits)' },
-  { label: 'Chest expansion', value: 'Minimum 31" – 33" (2 inches expansion)' },
-  { label: 'Orthopedic screen', value: 'No flat feet, knock-knees, or carrying angle defect' }
-];
-
-export const INITIAL_INTERVIEW_TOPICS = [
-  { id: 'intro', title: 'Personal Bio & Academics', detail: 'Confident self-introduction, family background, and strengths.' },
-  { id: 'motivation', title: 'Motivation for Pak Army', detail: 'Clarity on joining as a commissioned officer and preferred corps.' },
-  { id: 'affairs', title: 'Current Affairs & Pak Studies', detail: 'National geography, borders, and key global developments.' },
-  { id: 'situational', title: 'Mental Agility', detail: 'Quick arithmetic, honesty, and calm bearing under questioning.' }
-];
-
 const FALLBACK_SUMMARY = {
   testsCompleted: 0,
   averageScore: null,
@@ -101,6 +78,7 @@ const FALLBACK_SUMMARY = {
   streakDays: 0,
   questionCounts: { verbal: 0, nonverbal: 0, academic: 0 },
   academicProgress: { totalQuestions: 0, practicedUnique: 0, remainingQuestions: 0, completionPercent: 0 },
+  verbalProgress: { totalQuestions: 0, practicedUnique: 0, remainingQuestions: 0, completionPercent: 0 },
   recent: []
 };
 

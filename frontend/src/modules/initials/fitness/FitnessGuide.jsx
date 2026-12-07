@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Icon } from '../../shared/ui';
+import { Icon } from '../../../shared/ui';
 import { FITNESS_ACTIVITIES, FITNESS_SAFETY_NOTE } from './fitness.data';
 import './fitness.css';
 
@@ -85,25 +85,12 @@ function ActivityCard({ activity, index, open, onToggle }) {
   );
 }
 
-export default function FitnessPage({ go }) {
+// The five AS&RC physical test events. Each card opens to show full instructions.
+export default function FitnessGuide() {
   const [openId, setOpenId] = useState(null);
 
   return (
     <div className="ft">
-      <header className="ft-hero">
-        <span className="ft-kicker">Physical Test · AS&amp;RC Preliminary Selection</span>
-        <h2>PMA Long Course Fitness Preparation</h2>
-        <p>
-          Five mandatory events — you must pass <strong>all five</strong> to clear the physical test.
-          Tap any activity to see how to perform it, how to pass, and an 8-week plan.
-        </p>
-        <div className="ft-hero-actions">
-          <button type="button" className="btn ft-back" onClick={() => go('overview')}>
-            Back to Overview
-          </button>
-        </div>
-      </header>
-
       <ol className="ft-list">
         {FITNESS_ACTIVITIES.map((activity, i) => (
           <ActivityCard

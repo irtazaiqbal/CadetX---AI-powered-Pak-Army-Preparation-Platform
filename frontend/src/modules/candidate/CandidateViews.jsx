@@ -207,6 +207,16 @@ export function ArmyTrainingRoadmap({ go }) {
 
 export function CandidateResults({ summary }) {
   const acad = summary.academicProgress || { totalQuestions: 0, practicedUnique: 0, remainingQuestions: 0, completionPercent: 0 };
+  const verbal = summary.verbalProgress || { totalQuestions: 0, practicedUnique: 0, remainingQuestions: 0, completionPercent: 0 };
+
+  const coverageBars = [
+    { key: 'verbal', title: 'Verbal Intelligence Question Bank Coverage', data: verbal },
+    { key: 'academic', title: 'Academic Question Bank Coverage', data: acad }
+  ].filter(item => item.data.totalQuestions > 0);
+
+  const totalUnique = acad.practicedUnique + verbal.practicedUnique;
+  const totalBank = acad.totalQuestions + verbal.totalQuestions;
+  const totalPct = totalBank > 0 ? Math.round((totalUnique / totalBank) * 100) : 0;
 
   return (
     <div className="stack">
@@ -214,25 +224,25 @@ export function CandidateResults({ summary }) {
         <Stat label="Sessions completed" value={summary.testsCompleted} note="15-MCQ practice sets" icon="practice" />
         <Stat label="Average score" value={summary.averageScore == null ? '–' : `${summary.averageScore}%`} note="Across all sessions" icon="target" />
         <Stat label="Best score" value={summary.bestScore == null ? '–' : `${summary.bestScore}%`} note="Personal high" icon="flame" />
-        <Stat label="Academic MCQs covered" value={`${acad.practicedUnique} / ${acad.totalQuestions}`} note={`${acad.completionPercent}% of question bank`} icon="book" />
+        <Stat label="MCQs covered" value={`${totalUnique} / ${totalBank}`} note={`${totalPct}% across open banks`} icon="book" />
       </div>
 
-      {acad.totalQuestions > 0 && (
-        <section className="card">
+      {coverageBars.map(({ key, title, data }) => (
+        <section key={key} className="card">
           <header className="card-head">
             <div>
-              <h3>Academic Question Bank Coverage</h3>
+              <h3>{title}</h3>
               <p>
-                {acad.practicedUnique} of {acad.totalQuestions} published Academic MCQs practiced · {acad.remainingQuestions} new MCQs remaining
+                {data.practicedUnique} of {data.totalQuestions} published MCQs practiced · {data.remainingQuestions} new MCQs remaining
               </p>
             </div>
-            <Pill tone={acad.completionPercent === 100 ? 'good' : 'neutral'}>{acad.completionPercent}%</Pill>
+            <Pill tone={data.completionPercent === 100 ? 'good' : 'neutral'}>{data.completionPercent}%</Pill>
           </header>
           <div className="gk-bar">
-            <div className="gk-bar-fill" style={{ width: `${acad.completionPercent}%` }} />
+            <div className="gk-bar-fill" style={{ width: `${data.completionPercent}%` }} />
           </div>
         </section>
-      )}
+      ))}
 
       <section className="card">
         <header className="card-head">

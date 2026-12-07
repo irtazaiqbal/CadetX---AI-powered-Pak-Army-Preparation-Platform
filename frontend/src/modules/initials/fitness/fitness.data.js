@@ -11,7 +11,7 @@ export const FITNESS_ACTIVITIES = [
     title: '1.6 km (1 mile) Run',
     standard: 'Within 8 minutes',
     summary: 'Steady pacing, rhythmic breathing',
-    image: '/images/running.jpg',
+    image: '/images/stage-fitness.jpg',
     tags: ['Endurance', 'Pacing', '≈ 5:00 per km'],
     overview:
       'The run is usually the event candidates fail most. 1.6 km in 8 minutes means holding about 5 minutes per kilometre (roughly 2 minutes per 400 m lap) from start to finish.',

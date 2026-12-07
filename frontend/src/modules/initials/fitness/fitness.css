@@ -1,50 +1,8 @@
 /* ==========================================================================
-   Fitness preparation page
+   Fitness preparation (Initials · Part 2)
    ========================================================================== */
 
-.ft { display: grid; gap: 20px; }
-
-/* ---------- Header ---------- */
-.ft-hero {
-  padding: 34px 32px;
-  min-height: 230px;
-  border-radius: 20px;
-  /* Background photo: frontend/public/images/cadet running.jpg
-     (if your file is .png or .jpeg, change the extension in BOTH url() lines in this file) */
-  background-color: #cddacd;
-  background-image:
-    linear-gradient(90deg, rgba(223, 232, 222, 0.97) 0%, rgba(223, 232, 222, 0.9) 40%, rgba(205, 218, 205, 0.45) 72%, rgba(195, 211, 196, 0.2) 100%),
-    url('/images/cadet running.jpg');
-  background-size: cover;
-  background-position: center right;
-  background-repeat: no-repeat;
-  border: 1px solid rgba(34, 79, 60, 0.12);
-  box-shadow: 0 18px 40px -22px rgba(16, 36, 28, 0.35);
-  animation: fadeUp 0.45s var(--ease-out) both;
-}
-.ft-kicker {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--accent-deep);
-}
-.ft-hero h2 {
-  margin: 8px 0 6px;
-  font-family: 'Fraunces', Georgia, serif;
-  font-size: clamp(26px, 3.4vw, 38px);
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  color: var(--brand-900);
-}
-.ft-hero p { max-width: 70ch; font-size: 14.5px; line-height: 1.55; color: var(--ink-secondary); }
-.ft-hero-actions { margin-top: 16px; }
-.ft .ft-back {
-  background: rgba(255, 255, 255, 0.5);
-  border-color: var(--brand-900);
-  color: var(--brand-900);
-}
-.ft .ft-back:hover:not(:disabled) { background: var(--brand-900); color: #ffffff; }
+.ft { display: grid; gap: 16px; }
 
 /* ---------- Activity list (vertical) ---------- */
 .ft-list {
@@ -130,11 +88,11 @@
 
 .ft-head-body { min-width: 0; }
 .ft-head-body h3 {
-  font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  color: var(--ink);
+  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+  font-size: 25px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--brand-900);
 }
 .ft-standard {
   margin-top: 8px;
@@ -290,13 +248,6 @@
   .ft-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 680px) {
-  .ft-hero {
-    padding: 24px 20px;
-    /* on phones the text covers the whole photo, so fade it evenly */
-    background-image:
-      linear-gradient(180deg, rgba(223, 232, 222, 0.93) 0%, rgba(223, 232, 222, 0.84) 100%),
-      url('/images/cadet running.jpg');
-  }
   .ft-head { grid-template-columns: 1fr; gap: 14px; padding: 12px 12px 16px; }
   .ft-toggle { grid-column: 1; }
   .ft-head-body { padding: 0 6px; }
