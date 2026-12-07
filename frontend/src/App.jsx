@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import api, { refreshSession, setAccessToken, setSessionExpiredHandler } from './api/client';
 import AuthPage from './modules/auth/AuthPage';
 import Dashboard from './modules/layout/Dashboard';
+import LandingPage from './modules/home/LandingPage';
 import { Spinner } from './shared/ui';
 
 const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
@@ -10,16 +11,16 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [booting, setBooting] = useState(true);
   const [notice, setNotice] = useState('');
+  const [showAuth, setShowAuth] = useState(false);
 
   useEffect(() => {
-    // The refresh token is rejected by the API when the session is no longer valid.
     setSessionExpiredHandler(message => {
       setAccessToken(null);
       setUser(null);
       setNotice(message || 'Your session has expired. Please sign in again.');
+      setShowAuth(true);
     });
 
-    // Restore the session after a page reload using the httpOnly refresh cookie.
     let active = true;
     refreshSession()
       .then(data => { if (active) setUser(data.user); })
@@ -28,6 +29,7 @@ export default function App() {
         const code = err?.response?.data?.code;
         if (code === 'SESSION_EXPIRED') {
           setNotice(err.response.data?.message || 'Your session has expired. Please sign in again.');
+          setShowAuth(true);
         }
       })
       .finally(() => { if (active) setBooting(false); });
@@ -35,7 +37,6 @@ export default function App() {
     return () => { active = false; };
   }, []);
 
-  // Client-side inactivity timeout + tab-focus session verification.
   useEffect(() => {
     if (!user) return undefined;
 
@@ -47,6 +48,7 @@ export default function App() {
       setAccessToken(null);
       setUser(null);
       setNotice('Your session expired due to inactivity. Please sign in again.');
+      setShowAuth(true);
     };
 
     const resetIdle = () => {
@@ -61,12 +63,12 @@ export default function App() {
         expireForInactivity();
         return;
       }
-      // Verify session is still active on the server (catches server restarts while tab was open).
       api.get('/auth/me').catch(err => {
         if (err?.response?.status === 401) {
           setAccessToken(null);
           setUser(null);
           setNotice(err.response.data?.message || 'Your session has expired. Please sign in again.');
+          setShowAuth(true);
         }
       });
     };
@@ -87,7 +89,8 @@ export default function App() {
     try { await api.post('/auth/logout'); } catch (_) { /* clear local state even if the request fails */ }
     setAccessToken(null);
     setUser(null);
-    setNotice('You have been logged out.');
+    setNotice('');
+    setShowAuth(false);
   }
 
   if (booting) {
@@ -98,8 +101,16 @@ export default function App() {
       </div>
     );
   }
-  if (user) return <Dashboard user={user} onLogout={logout} />;
 
-  // key forces a fresh form (and the new notice) after logging out or an expired session
-  return <AuthPage key={notice} onAuthenticated={setUser} initialNotice={notice} />;
+  if (user) return <Dashboard user={user} onLogout={logout} />;
+  if (!showAuth) return <LandingPage onGetStarted={() => { setNotice(''); setShowAuth(true); }} />;
+
+  return (
+    <AuthPage
+      key={notice}
+      onAuthenticated={setUser}
+      initialNotice={notice}
+      onHome={() => { setNotice(''); setShowAuth(false); }}
+    />
+  );
 }

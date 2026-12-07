@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import api, { getErrorMessage, setAccessToken } from '../../api/client';
-import { IMG } from '../../shared/assets';
-import { Spinner } from '../../shared/ui';
+import { Icon, Spinner } from '../../shared/ui';
 
 const empty = { name: '', email: '', password: '', otp: '', newPassword: '' };
 
@@ -12,13 +11,6 @@ const COPY = {
   forgot: { title: 'Forgot password', sub: 'Enter your registered email and we will send a reset code.', button: 'Send reset code' },
   reset: { title: 'Reset password', sub: 'Enter the code from your email and choose a new password.', button: 'Reset password' }
 };
-
-const MODULES = [
-  { title: 'Verbal Intelligence', sub: 'Analogies & logic', image: IMG.sections.verbal },
-  { title: 'Non-Verbal', sub: 'Patterns & spatial', image: IMG.sections.nonverbal },
-  { title: 'Academic & GK', sub: 'Math, sciences & affairs', image: IMG.sections.academic },
-  { title: 'ISSB & Training', sub: 'PFT, medical & board prep', image: IMG.sections.gk }
-];
 
 function PasswordInput({ id, value, onChange, placeholder, minLength, autoComplete }) {
   const [show, setShow] = useState(false);
@@ -31,7 +23,7 @@ function PasswordInput({ id, value, onChange, placeholder, minLength, autoComple
   );
 }
 
-export default function AuthPage({ onAuthenticated, initialNotice = '' }) {
+export default function AuthPage({ onAuthenticated, initialNotice = '', onHome }) {
   const [mode, setMode] = useState('login');
   const [form, setForm] = useState(empty);
   const [notice, setNotice] = useState(initialNotice);
@@ -101,51 +93,13 @@ export default function AuthPage({ onAuthenticated, initialNotice = '' }) {
 
   return (
     <main className="auth">
-      <section className="auth-hero">
-        <img className="auth-hero-media" src={IMG.hero} alt="" />
-        <div className="auth-hero-scrim" />
-
-        <div className="auth-brand">
-          <img src={IMG.emblem} alt="" width="30" height="30" />
-          <span>CadetX</span>
-          <span className="auth-brand-tag"><span className="live-dot" />Candidate Portal</span>
-        </div>
-
-        <div className="auth-copy">
-          <span className="auth-eyebrow">PMA Initial Test &amp; ISSB Preparation</span>
-          <h1>Structured preparation for Pakistan Army officer selection.</h1>
-          <p>Review verified practice material, complete sectional assessments, and track readiness across every Initial Test discipline.</p>
-
-          <div className="auth-preview" aria-hidden="true">
-            <div className="auth-preview-head">
-              <span>Assessment Curriculum</span>
-              <span>4 Core Sections</span>
-            </div>
-            <div className="auth-preview-grid">
-              {MODULES.map(item => (
-                <div key={item.title} className="auth-preview-item">
-                  <img className="auth-preview-thumb" src={item.image} alt="" />
-                  <div>
-                    <strong>{item.title}</strong>
-                    <span>{item.sub}</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="auth-foot">
-          <span>CadetX Assessment System</span>
-          <span>Secure OTP-Verified Access</span>
-        </div>
-      </section>
-
       <section className="auth-side">
+        {onHome && <button type="button" className="auth-home-link" onClick={onHome}>← Back to CadetX home</button>}
         <div className="auth-card">
-          <div className="auth-brand-mobile">
-            <img src={IMG.emblem} alt="" width="28" height="28" />
-            <span>CadetX</span>
+          <div className="auth-logo">
+            <span className="auth-logo-mark"><Icon name="shield" size={26} /></span>
+            <span className="auth-logo-name">Cadet<strong>X</strong></span>
+            <span className="auth-logo-tag">Candidate Portal</span>
           </div>
 
           <div key={mode} className="auth-form-anim">

@@ -75,9 +75,11 @@ export default function EligibilityReport({ user, assessment, onRecheck, onConti
         </div>
 
         <footer className="actions">
-          <button type="button" className="btn brass has-arrow" onClick={onInitials}>
-            Proceed to Initials <Icon name="arrow" size={15} />
-          </button>
+          {isEligible && (
+            <button type="button" className="btn brass has-arrow" onClick={onInitials}>
+              Proceed to Initials <Icon name="arrow" size={15} />
+            </button>
+          )}
           <button type="button" className="btn primary" onClick={onContinue}>
             Go to Overview
           </button>
