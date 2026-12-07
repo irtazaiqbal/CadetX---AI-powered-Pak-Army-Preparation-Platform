@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Avatar, Icon, Pill } from '../../shared/ui';
 import './overview.css';
 
@@ -7,6 +7,21 @@ import './overview.css';
  * IMAGES: put your pictures in  frontend/public/images/  and write the path in `image`,
  * e.g.  image: '/images/stage-initials.jpg'.  While `image` is empty a placeholder is shown.
  */
+/*
+ * Fitness module card on the Overview page.
+ * IMAGE: write a path such as '/images/fitness.jpg' in FITNESS_MODULE.image (empty = placeholder).
+ */
+const FITNESS_MODULE = {
+  image: '/images/fitness trainer.jpg',
+  events: [
+    { name: '1.6 km run', standard: '8 min' },
+    { name: 'Push-ups', standard: '15' },
+    { name: 'Sit-ups', standard: '20' },
+    { name: 'Chin-ups', standard: '3' },
+    { name: 'Ditch', standard: "7'4\"" }
+  ]
+};
+
 const OVERVIEW_STAGES = [
   {
     step: '01',
@@ -160,42 +175,76 @@ export default function CandidateOverview({ user, summary, assessment, locked = 
 
         <ol className="ov-timeline">
           {OVERVIEW_STAGES.map((stage, i) => (
-            <li
-              key={stage.step}
-              className={`ov-stage${i === 0 ? ' is-current' : ''}${locked ? ' is-locked' : ''}`}
-              style={{ animationDelay: `${0.06 * i}s` }}
-            >
-              <div className="ov-rail" aria-hidden="true">
-                <span className="ov-node">{stage.step}</span>
-              </div>
-
-              <button type="button" className="ov-stage-card" onClick={() => go(stage.go)}>
-                <div className="ov-stage-media">
-                  <ImageSlot src={stage.image} label={stage.title} />
-                  {locked && (
-                    <span className="ov-media-lock"><LockIcon size={20} /></span>
-                  )}
+            <Fragment key={stage.step}>
+              <li
+                className={`ov-stage${i === 0 ? ' is-current' : ''}${locked ? ' is-locked' : ''}`}
+                style={{ animationDelay: `${0.06 * i}s` }}
+              >
+                <div className="ov-rail" aria-hidden="true">
+                  <span className="ov-node">{stage.step}</span>
                 </div>
 
-                <div className="ov-stage-body">
-                  <div className="ov-stage-meta">
-                    <span className="ov-stage-step">STAGE {stage.step}</span>
-                    {locked
-                      ? <span className="ov-locked-pill"><LockIcon size={12} /> Locked</span>
-                      : <Pill tone={stage.tone}>{stage.badge}</Pill>}
+                <button type="button" className="ov-stage-card" onClick={() => go(stage.go)}>
+                  <div className="ov-stage-media">
+                    <ImageSlot src={stage.image} label={stage.title} />
+                    {locked && (
+                      <span className="ov-media-lock"><LockIcon size={20} /></span>
+                    )}
                   </div>
-                  <h4>{stage.title}</h4>
-                  <p className="ov-stage-sub">{stage.subtitle}</p>
-                  <p className="ov-stage-detail">{stage.detail}</p>
-                  <ul className="ov-tags">
-                    {stage.tags.map(tag => <li key={tag}>{tag}</li>)}
-                  </ul>
-                  <span className="ov-stage-cta">
-                    {locked ? 'Unlock with Eligibility Check' : stage.cta} <Icon name="arrow" size={14} />
-                  </span>
-                </div>
-              </button>
-            </li>
+
+                  <div className="ov-stage-body">
+                    <div className="ov-stage-meta">
+                      <span className="ov-stage-step">STAGE {stage.step}</span>
+                      {locked
+                        ? <span className="ov-locked-pill"><LockIcon size={12} /> Locked</span>
+                        : <Pill tone={stage.tone}>{stage.badge}</Pill>}
+                    </div>
+                    <h4>{stage.title}</h4>
+                    <p className="ov-stage-sub">{stage.subtitle}</p>
+                    <p className="ov-stage-detail">{stage.detail}</p>
+                    <ul className="ov-tags">
+                      {stage.tags.map(tag => <li key={tag}>{tag}</li>)}
+                    </ul>
+                    <span className="ov-stage-cta">
+                      {locked ? 'Unlock with Eligibility Check' : stage.cta} <Icon name="arrow" size={14} />
+                    </span>
+                  </div>
+                </button>
+              </li>
+
+              {/* Fitness module sits right under Stage 01 (the PFT is part of Initial Selection) */}
+              {stage.step === '01' && (
+                <li className={`ov-stage ov-stage-fitness${locked ? ' is-locked' : ''}`}>
+                  <div className="ov-rail" aria-hidden="true">
+                    <span className="ov-node ov-node-sub"><Icon name="flame" size={16} /></span>
+                  </div>
+                  <button type="button" className="ov-stage-card" onClick={() => go('fitness')}>
+                    <div className="ov-stage-media">
+                      <ImageSlot src={FITNESS_MODULE.image} label="Fitness preparation" />
+                      {locked && <span className="ov-media-lock"><LockIcon size={20} /></span>}
+                    </div>
+                    <div className="ov-stage-body">
+                      <div className="ov-stage-meta">
+                        <span className="ov-stage-step">STAGE 01 · PHYSICAL TEST</span>
+                        {locked
+                          ? <span className="ov-locked-pill"><LockIcon size={12} /> Locked</span>
+                          : <Pill tone="good">Preparation module</Pill>}
+                      </div>
+                      <h4>Fitness Preparation</h4>
+                      <p className="ov-stage-sub">Five mandatory events — pass all five</p>
+                      <ul className="ov-module-events">
+                        {FITNESS_MODULE.events.map(ev => (
+                          <li key={ev.name}><span>{ev.name}</span><strong>{ev.standard}</strong></li>
+                        ))}
+                      </ul>
+                      <span className="ov-stage-cta">
+                        {locked ? 'Unlock with Eligibility Check' : 'Open Fitness module'} <Icon name="arrow" size={14} />
+                      </span>
+                    </div>
+                  </button>
+                </li>
+              )}
+            </Fragment>
           ))}
         </ol>
       </section>

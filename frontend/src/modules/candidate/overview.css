@@ -401,6 +401,38 @@
 .ov-stage-cta svg { transition: transform 0.2s var(--ease-out); }
 .ov-stage-card:hover .ov-stage-cta svg { transform: translateX(4px); }
 
+/* ---------- Fitness module (under Stage 01) ---------- */
+.ov-node-sub {
+  width: 38px;
+  height: 38px;
+  margin-top: 8px;
+  color: var(--accent-deep);
+  background: var(--accent-soft);
+  border: 2px solid var(--accent-border);
+}
+.ov-stage-fitness .ov-stage-card { background: linear-gradient(180deg, #fffdf7 0%, #fbf7ec 100%); border-color: var(--accent-border); }
+.ov-stage-fitness .ov-stage-card:hover { border-color: var(--accent); }
+.ov-stage-fitness.is-locked .ov-node-sub { color: var(--muted); background: var(--surface); border-color: var(--line-strong); }
+.ov-module-events {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.ov-module-events li {
+  display: grid;
+  gap: 1px;
+  min-width: 88px;
+  padding: 7px 12px;
+  border-radius: 11px;
+  background: #ffffff;
+  border: 1px solid var(--accent-border);
+}
+.ov-module-events span { font-size: 11.5px; color: var(--muted); }
+.ov-module-events strong { font-size: 15px; color: var(--brand-900); }
+
 /* ---------- Locked state (candidate not yet Eligible) ---------- */
 .ov-lock-note {
   display: flex;
@@ -488,3 +520,6 @@
   .ov-rail::before { top: 38px; }
   .ov-stats div { flex: 1; min-width: 0; }
 }
+
+/* Locked cards: hide the placeholder label so it doesn't overlap the lock icon */
+.ov-stage.is-locked .ov-placeholder > * { visibility: hidden; }

@@ -5,6 +5,7 @@ import './sidebar.css';
 
 import { ArmyTrainingRoadmap, CandidateResults, Profile } from '../candidate/CandidateViews';
 import CandidateOverview from '../candidate/CandidateOverview';
+import FitnessPage from '../fitness/FitnessPage';
 import { loadCandidateSummary } from '../candidate/candidate.data';
 import { EligibilityPage, eligibilityApi } from '../eligibility';
 import { AcademicPractice, InitialsHub } from '../initials';
@@ -18,6 +19,7 @@ const CANDIDATE_MENU = [
   { id: 'overview', icon: 'home', label: 'Overview' },
   { id: 'eligibility', icon: 'review', label: 'Eligibility Check' },
   { id: 'initials', icon: 'shield', label: 'Initials' },
+  { id: 'fitness', icon: 'flame', label: 'Fitness' },
   { id: 'issb', icon: 'target', label: 'ISSB & Training' },
   { id: 'results', icon: 'chart', label: 'Results' },
   { id: 'profile', icon: 'user', label: 'Profile' }
@@ -38,7 +40,7 @@ const EMPTY_PIPELINE = { materials: 0, pendingReview: 0, approved: 0, rejected: 
 const COLLAPSE_KEY = 'cadetx.sidebarCollapsed';
 
 // Candidate pages that open only after an "Eligible" result in the Eligibility Check.
-const LOCKED_PAGES = ['initials', 'academic-practice', 'issb'];
+const LOCKED_PAGES = ['initials', 'academic-practice', 'issb', 'fitness'];
 
 function LockIcon({ size = 13 }) {
   return (
@@ -212,7 +214,7 @@ export default function Dashboard({ user, onLogout }) {
             {eligGate === 'required' && (
               <div className="alert warn elig-gate" role="alert">
                 <strong>Eligibility Check required</strong>
-                Complete the Eligibility Check below. Initials, ISSB &amp; Training and the practice tests unlock once you are found Eligible.
+                Complete the Eligibility Check below. Initials, Fitness, ISSB &amp; Training and the practice tests unlock once you are found Eligible.
               </div>
             )}
             {eligGate === 'not-eligible' && (
@@ -233,6 +235,8 @@ export default function Dashboard({ user, onLogout }) {
         return <InitialsHub summary={summary} go={go} />;
       case 'academic-practice':
         return <AcademicPractice onBack={() => go('initials')} onComplete={refreshCandidateSummary} />;
+      case 'fitness':
+        return <FitnessPage go={go} />;
       case 'issb':
         return <ArmyTrainingRoadmap go={go} />;
       case 'results':

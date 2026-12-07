@@ -1,0 +1,310 @@
+/* ==========================================================================
+   Fitness preparation page
+   ========================================================================== */
+
+.ft { display: grid; gap: 20px; }
+
+/* ---------- Header ---------- */
+.ft-hero {
+  padding: 34px 32px;
+  min-height: 230px;
+  border-radius: 20px;
+  /* Background photo: frontend/public/images/cadet running.jpg
+     (if your file is .png or .jpeg, change the extension in BOTH url() lines in this file) */
+  background-color: #cddacd;
+  background-image:
+    linear-gradient(90deg, rgba(223, 232, 222, 0.97) 0%, rgba(223, 232, 222, 0.9) 40%, rgba(205, 218, 205, 0.45) 72%, rgba(195, 211, 196, 0.2) 100%),
+    url('/images/cadet running.jpg');
+  background-size: cover;
+  background-position: center right;
+  background-repeat: no-repeat;
+  border: 1px solid rgba(34, 79, 60, 0.12);
+  box-shadow: 0 18px 40px -22px rgba(16, 36, 28, 0.35);
+  animation: fadeUp 0.45s var(--ease-out) both;
+}
+.ft-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-deep);
+}
+.ft-hero h2 {
+  margin: 8px 0 6px;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(26px, 3.4vw, 38px);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--brand-900);
+}
+.ft-hero p { max-width: 70ch; font-size: 14.5px; line-height: 1.55; color: var(--ink-secondary); }
+.ft-hero-actions { margin-top: 16px; }
+.ft .ft-back {
+  background: rgba(255, 255, 255, 0.5);
+  border-color: var(--brand-900);
+  color: var(--brand-900);
+}
+.ft .ft-back:hover:not(:disabled) { background: var(--brand-900); color: #ffffff; }
+
+/* ---------- Activity list (vertical) ---------- */
+.ft-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.ft-item {
+  border-radius: 18px;
+  background: #e6eee6;
+  border: 1px solid rgba(34, 79, 60, 0.12);
+  overflow: hidden;
+  transition: box-shadow 0.25s ease, border-color 0.2s ease, background-color 0.2s ease;
+  animation: fadeUp 0.5s var(--ease-out) both;
+}
+.ft-item:hover { border-color: rgba(34, 79, 60, 0.3); box-shadow: var(--shadow-md); }
+.ft-item.is-open {
+  background: var(--surface);
+  border-color: rgba(34, 79, 60, 0.35);
+  box-shadow: var(--shadow-md);
+}
+
+/* Clickable summary row */
+.ft-head {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 26px;
+  width: 100%;
+  padding: 14px 22px 14px 14px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+}
+
+.ft-media {
+  position: relative;
+  height: 180px;
+  border-radius: 13px;
+  overflow: hidden;
+  background: var(--brand-100);
+}
+.ft-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease-out);
+}
+.ft-item:hover .ft-img { transform: scale(1.04); }
+.ft-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  color: var(--brand-600);
+  font-size: 12px;
+  font-weight: 500;
+  border: 1.5px dashed rgba(34, 79, 60, 0.3);
+  border-radius: 13px;
+  background:
+    repeating-linear-gradient(135deg, rgba(34, 79, 60, 0.05) 0 10px, transparent 10px 20px),
+    linear-gradient(135deg, #f3f7f4 0%, #e5eee8 100%);
+}
+.ft-num {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #ffffff;
+  background: rgba(16, 36, 28, 0.72);
+}
+
+.ft-head-body { min-width: 0; }
+.ft-head-body h3 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.ft-standard {
+  margin-top: 8px;
+  font-size: 17px;
+  color: var(--ink);
+}
+.ft-standard strong { color: var(--brand-800); font-weight: 700; }
+.ft-summary { margin-top: 6px; font-size: 15px; color: var(--ink-secondary); }
+.ft-tags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.ft-tags li {
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--brand-700);
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid #d3e1d7;
+}
+
+.ft-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  align-self: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--brand-800);
+  white-space: nowrap;
+}
+.ft-chevron {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  transition: transform 0.3s var(--ease-out), background-color 0.2s ease, color 0.2s ease;
+}
+.ft-chevron svg { transform: rotate(90deg); }
+.ft-item.is-open .ft-chevron { transform: rotate(180deg); background: var(--brand-900); color: #ffffff; border-color: transparent; }
+.ft-head:focus-visible { outline: 2px solid var(--brand-700); outline-offset: -2px; border-radius: 18px; }
+
+/* ---------- Expandable panel ---------- */
+.ft-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s var(--ease-out);
+}
+.ft-item.is-open .ft-panel { grid-template-rows: 1fr; }
+.ft-panel-inner { overflow: hidden; min-height: 0; }
+.ft-detail {
+  padding: 4px 22px 22px;
+  border-top: 1px solid var(--line);
+  margin: 0 14px;
+  padding-top: 18px;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.ft-item.is-open .ft-detail { opacity: 1; transition-delay: 0.1s; }
+
+.ft-overview {
+  max-width: 85ch;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+.ft-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.ft-block {
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+}
+.ft-block h4,
+.ft-plan h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.ft-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.ft-dot.good { background: var(--ok); }
+.ft-dot.brass { background: var(--accent); }
+.ft-dot.off { background: var(--danger); }
+.ft-block ol,
+.ft-block ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 7px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+.ft-block li::marker { color: var(--brand-600); font-weight: 600; }
+.ft-mistakes li::marker { color: var(--danger); }
+
+.ft-plan { margin-top: 16px; }
+.ft-plan-rows {
+  display: grid;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.ft-plan-row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 14px;
+  padding: 11px 16px;
+  font-size: 13.5px;
+  background: var(--surface);
+}
+.ft-plan-row + .ft-plan-row { border-top: 1px solid var(--line); }
+.ft-plan-row:nth-child(even) { background: var(--surface-subtle); }
+.ft-plan-row span { font-weight: 600; color: var(--brand-800); }
+.ft-plan-row p { color: var(--ink-secondary); line-height: 1.5; }
+
+.ft-safety {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--accent-deep);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+}
+.ft-safety svg { flex: none; margin-top: 2px; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .ft-head { grid-template-columns: 240px minmax(0, 1fr); }
+  .ft-toggle { grid-column: 2; justify-self: start; }
+  .ft-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+  .ft-hero {
+    padding: 24px 20px;
+    /* on phones the text covers the whole photo, so fade it evenly */
+    background-image:
+      linear-gradient(180deg, rgba(223, 232, 222, 0.93) 0%, rgba(223, 232, 222, 0.84) 100%),
+      url('/images/cadet running.jpg');
+  }
+  .ft-head { grid-template-columns: 1fr; gap: 14px; padding: 12px 12px 16px; }
+  .ft-toggle { grid-column: 1; }
+  .ft-head-body { padding: 0 6px; }
+  .ft-head-body h3 { font-size: 22px; }
+  .ft-detail { margin: 0 12px; padding: 16px 0 18px; }
+  .ft-plan-row { grid-template-columns: 1fr; gap: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-panel, .ft-detail, .ft-chevron, .ft-img { transition: none; }
+}
