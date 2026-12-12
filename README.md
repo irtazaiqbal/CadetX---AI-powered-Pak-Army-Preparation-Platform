@@ -3,45 +3,85 @@
 Registration with email OTP, login, role-based dashboards, the PDF → MCQ → admin review → question bank pipeline, and modular General Knowledge practice.
 Node.js + Express + MongoDB (Mongoose) on the backend, React + Vite on the frontend.
 
-## Folder structure
+## Folder structure (modular MVC)
+
+The project follows **MVC inside feature modules**. Every feature (auth, admin, eligibility, initials, mcq) is
+a self-contained folder, and inside it the files are split by MVC role:
+
+| MVC role | Backend (Express API) | Frontend (React) |
+|---|---|---|
+| **Model** | `models/` Mongoose schemas (data + rules on the data) | `services/` API calls, `data/` constants and static content |
+| **View** | JSON responses; the React app is the presentation layer | `views/` screens, `components/` reusable pieces, `styles/` |
+| **Controller** | `controllers/` handle the request and build the response | the screen's state and event handlers inside `views/` |
+| Supporting | `routes/` URL → middleware → controller, `services/` business logic, `validators/` Zod schemas, `middleware/` | `index.js` the module's public exports |
+
+Rule of thumb: **routes** stay thin, **controllers** handle HTTP (req/res), **services** hold business logic,
+**models** only talk to MongoDB. Other code imports a module through its `index.js` only.
 
 ```
 CadetX_Phase1/
 ├── backend/
 │   ├── .env / .env.example
-│   ├── scripts/                     make-admin.js, seed-categories.js
+│   ├── scripts/                         make-admin.js, seed-categories.js (CLI)
 │   └── src/
-│       ├── server.js, app.js        start-up and route wiring
-│       ├── config/                  database connection
-│       ├── shared/                  used by every module
-│       │   ├── middleware/          auth (requireAuth/requireRole), validate, objectId, errorHandler
+│       ├── server.js                    start-up: env check, DB connect, seed, listen
+│       ├── app.js                       security middleware + mounts every module
+│       ├── config/db.js                 database connection
+│       ├── shared/                      used by every module
+│       │   ├── middleware/              auth (requireAuth/requireRole), requireEligible, validate, objectId, errorHandler
 │       │   ├── models/AuditLog.js
-│       │   └── utils/               audit.js, httpError.js
+│       │   └── utils/                   audit.js, httpError.js
 │       └── modules/
-│           ├── auth/                LOGIN SYSTEM: register, OTP, login, refresh, logout, password reset
-│           │   ├── models/          User, Otp, RefreshToken
-│           │   └── services/        otp, token, mail
-│           ├── admin/               ADMIN: user list, roles, enable/disable, audit logs
-│           ├── mcq/                 MCQ MODULES
-│           │   ├── categories/      category model, API, default seed data
-│           │   ├── pdf/             PDF upload, PDF text extraction + MCQ parser
-│           │   ├── review/          review queue, edit, approve, bulk approve, reject, validator
-│           │   └── questions/       published question bank & deletion
-│           └── initials/            INITIAL TEST MODULES
-│               └── academic/         15-MCQ sequential Academic (incl. GK) practice & progress
+│           ├── auth/                    LOGIN SYSTEM: register, OTP, login, refresh, logout, password reset
+│           │   ├── controllers/         auth.controller.js
+│           │   ├── models/              User, Otp, RefreshToken
+│           │   ├── routes/              auth.routes.js
+│           │   ├── services/            otp, token, mail
+│           │   ├── validators/          auth.schemas.js
+│           │   └── index.js
+│           ├── admin/                   ADMIN: user list, roles, enable/disable, audit logs
+│           │   ├── controllers/  routes/  validators/  index.js
+│           ├── eligibility/             PMA ELIGIBILITY CHECK
+│           │   ├── controllers/         eligibility.controller.js
+│           │   ├── models/              EligibilityAssessment
+│           │   ├── routes/              eligibility.routes.js
+│           │   ├── services/            eligibility.rules.js (rules engine)
+│           │   ├── validators/          eligibility.schemas.js
+│           │   └── index.js
+│           ├── initials/                INITIAL TEST PRACTICE (Academic, Verbal)
+│           │   ├── controllers/         academic.controller.js, verbal.controller.js
+│           │   ├── models/              PracticeAttempt
+│           │   ├── routes/              academic.routes.js, verbal.routes.js
+│           │   ├── services/            practice.service.js (shared engine), academic.service.js
+│           │   ├── validators/          practice.schemas.js
+│           │   └── index.js             mounts /summary, /academic, /verbal
+│           └── mcq/                     MCQ PIPELINE: categories, PDF upload, review, question bank
+│               ├── controllers/         category, pdf, review, question
+│               ├── middleware/          pdf.upload.js (Multer)
+│               ├── models/              Category, PDFDocument, MCQImport, ReviewLog, Question
+│               ├── routes/              category, pdf, review, question
+│               ├── seeds/               category.seed.js (default categories)
+│               ├── services/            pdf-mcq.service.js (PDF text extraction + MCQ parser)
+│               ├── validators/          review.schemas.js, mcq.validator.js
+│               └── index.js
 └── frontend/
     ├── .env.example
     └── src/
-        ├── main.jsx, App.jsx        session restore, idle timeout + login/dashboard routing
-        ├── api/client.js            axios, access-token handling, automatic token refresh
-        ├── shared/                  ui.jsx, assets.js
-        └── modules/
-            ├── auth/                AuthPage (sign in, register, OTP, forgot/reset password)
-            ├── layout/              Dashboard shell (sidebar, routing between screens)
-            ├── candidate/           candidate overview, practice hub, results, profile
-            ├── initials/            modular General Knowledge practice & result review
-            ├── admin/               overview, users, audit logs
-            └── mcq/                 PDFUpload, MCQReview, QuestionBank, StudyMaterial, mcq.api.js
+        ├── main.jsx, App.jsx            session restore, idle timeout, landing/login/dashboard switch
+        ├── styles.css                   global design system
+        ├── shared/
+        │   ├── components/ui.jsx        Icon, Spinner, Pill, Stat, Empty, Avatar…
+        │   ├── data/assets.js           image paths
+        │   └── services/client.js       axios, access-token handling, automatic token refresh
+        └── modules/                     each: views/ components/ services/ data/ styles/ index.js
+            ├── home/                    LandingPage
+            ├── auth/                    AuthPage (sign in, register, OTP, forgot/reset password)
+            ├── layout/                  Dashboard shell (sidebar, role menus, eligibility lock)
+            ├── candidate/               overview, results, profile, ISSB & training roadmap
+            ├── eligibility/             EligibilityPage + EligibilityForm/Report components
+            ├── initials/                InitialsHub, Academic/Verbal practice, Fitness guide
+            ├── admin/                   overview, users, audit logs
+            └── mcq/                     PDFUpload, MCQReview, QuestionBank, StudyMaterial
 ```
 
 ## Requirements

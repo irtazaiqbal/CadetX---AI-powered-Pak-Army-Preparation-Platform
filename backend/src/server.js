@@ -1,7 +1,7 @@
 require('dotenv').config();
 const connectDB = require('./config/db');
 const app = require('./app');
-const { seedCategories } = require('./modules/mcq/categories/category.seed');
+const { seedCategories } = require('./modules/mcq/seeds/category.seed');
 const { revokeStaleBootTokens } = require('./modules/auth/services/token.service');
 
 const required = ['MONGO_URI', 'JWT_ACCESS_SECRET', 'OTP_SECRET'];

@@ -1,5 +1,5 @@
-export { default as PDFUpload } from './PDFUpload';
-export { default as MCQReview } from './MCQReview';
-export { default as QuestionBank } from './QuestionBank';
-export { default as StudyMaterial } from './StudyMaterial';
-export { mcqApi } from './mcq.api';
+export { default as PDFUpload } from './views/PDFUpload';
+export { default as MCQReview } from './views/MCQReview';
+export { default as QuestionBank } from './views/QuestionBank';
+export { default as StudyMaterial } from './views/StudyMaterial';
+export { mcqApi } from './services/mcq.api';

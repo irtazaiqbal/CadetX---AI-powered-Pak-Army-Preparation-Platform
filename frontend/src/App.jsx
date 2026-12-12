@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import api, { refreshSession, setAccessToken, setSessionExpiredHandler } from './api/client';
-import AuthPage from './modules/auth/AuthPage';
-import Dashboard from './modules/layout/Dashboard';
-import LandingPage from './modules/home/LandingPage';
-import { Spinner } from './shared/ui';
+import api, { refreshSession, setAccessToken, setSessionExpiredHandler } from './shared/services/client';
+import { AuthPage } from './modules/auth';
+import { Dashboard } from './modules/layout';
+import { LandingPage } from './modules/home';
+import { Spinner } from './shared/components/ui';
 
 const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
 

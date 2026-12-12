@@ -1,1 +1,1 @@
-module.exports = require('./eligibility.routes');
+module.exports = require('./routes/eligibility.routes');

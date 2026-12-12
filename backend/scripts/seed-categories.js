@@ -1,6 +1,6 @@
 require('dotenv').config();
 const mongoose = require('mongoose');
-const { seedCategories } = require('../src/modules/mcq/categories/category.seed');
+const { seedCategories } = require('../src/modules/mcq/seeds/category.seed');
 
 async function main() {
   await mongoose.connect(process.env.MONGO_URI);

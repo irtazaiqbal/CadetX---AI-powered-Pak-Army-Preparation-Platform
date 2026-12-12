@@ -1,4 +1,4 @@
-const EligibilityAssessment = require('../../modules/eligibility/EligibilityAssessment');
+const EligibilityAssessment = require('../../modules/eligibility/models/EligibilityAssessment');
 
 // Blocks candidates whose latest Eligibility Check is missing or "Not Eligible".
 // Use it AFTER requireAuth. Admins and reviewers are not affected.

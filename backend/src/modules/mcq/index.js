@@ -4,9 +4,9 @@ const express = require('express');
 
 const router = express.Router();
 
-router.use('/categories', require('./categories/category.routes'));
-router.use('/admin/pdf', require('./pdf/pdf.routes'));
-router.use('/admin/mcqs', require('./review/review.routes'));
-router.use('/admin/questions', require('./questions/question.routes'));
+router.use('/categories', require('./routes/category.routes'));
+router.use('/admin/pdf', require('./routes/pdf.routes'));
+router.use('/admin/mcqs', require('./routes/review.routes'));
+router.use('/admin/questions', require('./routes/question.routes'));
 
 module.exports = router;

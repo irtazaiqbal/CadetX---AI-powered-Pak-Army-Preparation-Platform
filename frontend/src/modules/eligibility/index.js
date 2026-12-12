@@ -1,2 +1,2 @@
-export { default as EligibilityPage } from './EligibilityPage';
-export { eligibilityApi } from './eligibility.api';
+export { default as EligibilityPage } from './views/EligibilityPage';
+export { eligibilityApi } from './services/eligibility.api';

@@ -2,12 +2,12 @@
 // Mounted at /api/initials.
 const express = require('express');
 const { requireAuth } = require('../../shared/middleware/auth');
-const { getInitialsSummary } = require('./academic/academic.controller');
+const { getInitialsSummary } = require('./controllers/academic.controller');
 
 const router = express.Router();
 
 router.get('/summary', requireAuth, getInitialsSummary);
-router.use('/academic', require('./academic/academic.routes'));
-router.use('/verbal', require('./verbal/verbal.routes'));
+router.use('/academic', require('./routes/academic.routes'));
+router.use('/verbal', require('./routes/verbal.routes'));
 
 module.exports = router;
