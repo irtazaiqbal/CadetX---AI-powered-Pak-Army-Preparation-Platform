@@ -24,8 +24,9 @@ const PATHS = {
   grid: 'M4 4h6.5v6.5H4zM13.5 4H20v6.5h-6.5zM4 13.5h6.5V20H4zM13.5 13.5H20V20h-6.5z',
   globe: 'M12 21a9 9 0 100-18 9 9 0 000 18zM3.5 12h17M12 3a13.5 13.5 0 010 18M12 3a13.5 13.5 0 000 18',
   layers: 'M12 3l9 4.5-9 4.5-9-4.5zM3 12l9 4.5 9-4.5M3 16.5l9 4.5 9-4.5',
-  upload: 'M12 16V4M7.5 8.5L12 4l4.5 4.5M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2'
-};
+  upload: 'M12 16V4M7.5 8.5L12 4l4.5 4.5M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2',
+  mail: 'M4 6h16a1 1 0 011 1v10a1 1 0 01-1 1H4a1 1 0 01-1-1V7a1 1 0 011-1zM3.5 7l8.5 6 8.5-6',
+  lock: 'M6.5 11h11a1 1 0 011 1v7a1 1 0 01-1 1h-11a1 1 0 01-1-1v-7a1 1 0 011-1zM8.5 11V8a3.5 3.5 0 017 0v3'};
 
 export function Icon({ name, size = 18 }) {
   return (
@@ -70,16 +71,21 @@ export function AnimatedNumber({ value }) {
   return <>{numeric === null ? value : display}</>;
 }
 
+// Shows the user's Google profile photo when there is one; otherwise (or if the image fails to load) initials.
 export function Avatar({ user, size = 38, ring = false }) {
   const roleTone = user?.role === 'admin' ? 'admin' : user?.role === 'reviewer' ? 'reviewer' : 'candidate';
   const fontSize = Math.max(11, Math.round(size * 0.36));
+  const [failedUrl, setFailedUrl] = useState(null);
+  const photo = user?.avatarUrl && user.avatarUrl !== failedUrl ? user.avatarUrl : null;
   return (
     <span
-      className={`avatar avatar--${roleTone}${ring ? ' ring' : ''}`}
+      className={`avatar avatar--${roleTone}${ring ? ' ring' : ''}${photo ? ' has-photo' : ''}`}
       style={{ width: size, height: size, fontSize }}
       aria-hidden="true"
     >
-      {initialsFor(user?.name, user?.email)}
+      {photo
+        ? <img src={photo} alt="" referrerPolicy="no-referrer" loading="lazy" onError={() => setFailedUrl(photo)} />
+        : initialsFor(user?.name, user?.email)}
     </span>
   );
 }

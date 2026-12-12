@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getErrorMessage } from '../../../shared/services/client';
 import { Avatar, Icon, Spinner } from '../../../shared/components/ui';
+import { IMG } from '../../../shared/data/assets';
 import '../styles/sidebar.css';
 
 import {
@@ -265,10 +266,10 @@ export default function Dashboard({ user, onLogout }) {
     <div className={`app-shell${collapsed ? ' is-collapsed' : ''}${navOpen ? ' nav-open' : ''}`}>
       <aside className="sb" aria-label="Sidebar">
         <div className="sb-brand">
-          <span className="sb-logo"><Icon name="shield" size={20} /></span>
+          {/* Badge only, shown when the sidebar is collapsed to the icon rail */}
+          <span className="sb-logo"><img src={IMG.mark} alt="CadetX" /></span>
           <div className="sb-brand-text">
-            <strong>CadetX</strong>
-            <span>{isAdmin ? 'Admin console' : 'Pak Army Training'}</span>
+            <img className="sb-wordmark" src={IMG.logo} alt="CadetX" />
           </div>
           <button
             type="button"

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Icon } from '../../../shared/components/ui';
 import { FITNESS_ACTIVITIES, FITNESS_SAFETY_NOTE } from '../data/fitness.data';
 import '../styles/fitness.css';
+import FitnessPlanner from '../components/FitnessPlanner';
 
 function ImageSlot({ src, label }) {
   const [failed, setFailed] = useState(false);
@@ -85,12 +86,14 @@ function ActivityCard({ activity, index, open, onToggle }) {
   );
 }
 
-// The five AS&RC physical test events. Each card opens to show full instructions.
+// AI personalised plan on top, then the five AS&RC physical test events (each card opens to show full instructions).
 export default function FitnessGuide() {
   const [openId, setOpenId] = useState(null);
 
   return (
     <div className="ft">
+      <FitnessPlanner />
+
       <ol className="ft-list">
         {FITNESS_ACTIVITIES.map((activity, i) => (
           <ActivityCard

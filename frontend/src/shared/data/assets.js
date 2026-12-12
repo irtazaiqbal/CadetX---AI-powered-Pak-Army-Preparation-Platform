@@ -1,6 +1,7 @@
-// Brand emblem, editorial hero/banner artwork, and section cover graphics in /public/images.
+// Brand logo, editorial hero/banner artwork, and section cover graphics in /public/images.
 export const IMG = {
-  emblem: '/images/emblem.svg',
+  logo: '/images/brand/cadetx-logo.svg', // shield + wordmark, for dark backgrounds
+  mark: '/images/brand/cadetx-mark.svg', // shield badge only
   hero: '/images/hero-campus.svg',
   banner: '/images/banner-tactical.svg',
   sections: {

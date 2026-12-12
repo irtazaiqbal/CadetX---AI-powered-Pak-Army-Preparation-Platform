@@ -109,6 +109,24 @@ npm run dev
 ```
 Open http://localhost:5173.
 
+## Optional: Continue with Google
+1. Open https://console.cloud.google.com, create (or pick) a project.
+2. **APIs & Services → OAuth consent screen**: choose *External*, fill in the app name and your email, and add yourself as a test user.
+3. **APIs & Services → Credentials → Create credentials → OAuth client ID**: type *Web application*.
+   Under **Authorized JavaScript origins** add `http://localhost:5173`. No redirect URI is needed.
+4. Copy the Client ID (it ends in `.apps.googleusercontent.com`) into **both** files:
+   `backend/.env` → `GOOGLE_CLIENT_ID=...` and `frontend/.env` → `VITE_GOOGLE_CLIENT_ID=...`
+5. Restart both servers. The "Continue with Google" button appears on the sign-in and sign-up screens.
+If the Client ID is left blank, the button is hidden and email/password sign-in works as before.
+
+## Optional: AI personalised fitness plan (OpenRouter)
+Initials → Physical Fitness has a **Create my plan** form. A rule engine rates the candidate's current results against the PMA standards, then a free LLM on OpenRouter writes a week-by-week plan, which is validated and saved.
+1. Sign in at https://openrouter.ai and create a key at https://openrouter.ai/keys (free models need no credit).
+2. Put it in `backend/.env` only (never in the frontend): `OPENROUTER_API_KEY=sk-or-...`
+3. Optional: `OPENROUTER_MODELS=` comma-separated model list, tried in order (default `nvidia/nemotron-3.5-super-vl:free,google/gemma-4-31b-it:free,openrouter/free`); `FITNESS_PLAN_DAILY_LIMIT=5` plans per user per day.
+4. Restart the backend.
+If the key is blank the form shows a "not configured" notice and the rest of the app works as before. Free models are rate-limited by OpenRouter, so a plan can occasionally fail with "try again in a minute".
+
 ## Create the first admin
 Register and verify an account in the UI, then from `backend`:
 ```bash
@@ -125,13 +143,13 @@ Log out and in again to see the admin console.
 ## API overview
 | Area | Endpoints |
 |------|-----------|
-| Auth | `POST /api/auth/register`, `verify-otp`, `resend-otp`, `login`, `refresh`, `logout`, `forgot-password`, `reset-password`; `GET /api/auth/me` |
+| Auth | `POST /api/auth/register`, `verify-otp`, `resend-otp`, `login`, `google`, `refresh`, `logout`, `forgot-password`, `reset-password`; `GET /api/auth/me` |
 | Admin | `GET /api/admin/users`, `PATCH /api/admin/users/:id/role`, `PATCH /api/admin/users/:id/status`, `GET /api/admin/audit-logs` |
 | Categories | `GET /api/categories`, `POST /api/categories` (admin) |
 | PDF | `POST /api/admin/pdf/upload` (multipart: `pdf`, `title`, `categoryId`), `GET /api/admin/pdf/documents`, `DELETE /api/admin/pdf/documents/:id` |
 | Review | `GET /api/admin/mcqs/pending`, `GET /api/admin/mcqs/stats`, `POST /api/admin/mcqs/approve-all`, `PUT /api/admin/mcqs/:id`, `POST /api/admin/mcqs/:id/approve`, `POST /api/admin/mcqs/:id/reject` |
 | Question bank | `GET /api/admin/questions?category=&search=&page=&limit=`, `DELETE /api/admin/questions/:id` |
-| Initials | `GET /api/initials/summary`, `GET /api/initials/academic/practice`, `POST /api/initials/academic/submit`, `GET /api/initials/verbal/practice`, `POST /api/initials/verbal/submit` |
+| Initials | `GET /api/initials/summary`, `GET /api/initials/academic/practice`, `POST /api/initials/academic/submit`, `GET /api/initials/verbal/practice`, `POST /api/initials/verbal/submit`, `GET /api/initials/fitness/plan`, `POST /api/initials/fitness/plan` (AI) |
 | Eligibility | `GET /api/eligibility/latest`, `GET /api/eligibility/history`, `POST /api/eligibility/evaluate` |
 
 ## Notes

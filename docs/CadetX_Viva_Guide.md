@@ -5,9 +5,9 @@
 **Scope of this guide:** the code in this repository on branch `main` (commit `c8accc9` plus the modular-MVC folder restructure).
 
 > **Read this first: the honest "AI" position.**
-> The repository contains **no AI or machine-learning service**. There is no OpenAI, Gemini or other model API, no ML library and no prompt code anywhere in `backend/` or `frontend/`.
-> The words "AI Assistant", "AI Guidance" and "AI Performance Evaluation" appear **only as marketing text on the landing page** (`frontend/src/modules/home/views/LandingPage.jsx`), and their buttons simply open the sign-in screen.
-> What Phase 1 actually contains are **deterministic, rule-based engines**: a PDF-to-MCQ parser, an eligibility rules engine and a practice-scheduling and scoring engine. Present these as the Phase 1 foundation that AI features will build on. **Do not claim AI evaluation exists.** An examiner who opens the code will find nothing.
+> The project has **exactly one AI feature**: the **AI personalised fitness plan** inside Initials → Physical Fitness (section 3.9a). It calls a large language model through the **OpenRouter API** (free models) from the backend, and the answer is validated with a Zod schema before it is saved or shown.
+> There is **no** machine-learning model trained by us, no AI evaluation of tests, interviews or fitness videos, and no chat assistant. The words "AI Assistant", "AI Guidance" and "AI Performance Evaluation" on the landing page (`frontend/src/modules/home/views/LandingPage.jsx`) are planned features; their buttons simply open the sign-in screen.
+> Everything else is **deterministic, rule-based**: the PDF-to-MCQ parser, the eligibility rules engine, the practice scheduler and scorer, and the fitness readiness check that feeds the AI. **Do not claim AI evaluation exists.**
 
 ---
 
@@ -38,7 +38,8 @@ CadetX is a **two-tier web application**: a React single-page app (SPA) talks to
 | **PDF processing** | `pdfjs-dist` 3.11 | Extracts text from uploaded PDFs so the parser can turn it into MCQs |
 | **Email** | Nodemailer (SMTP) | Sends OTP codes; if SMTP is not configured, the code is printed in the backend console (development mode) |
 | **Security libraries** | `helmet`, `cors`, `express-rate-limit`, `bcryptjs`, `jsonwebtoken`, `cookie-parser`, `zod`, `pino-http` | HTTP security headers, CORS allow-list, brute-force limiting, password hashing, tokens, input validation, request logging with secrets redacted |
-| **AI / external APIs** | **None in Phase 1** | See the note at the top |
+| **Google sign-in** | Google Identity Services + `google-auth-library` | "Continue with Google": the backend verifies Google's ID token |
+| **AI (LLM)** | OpenRouter chat-completions API (free models), called with `fetch` from `shared/services/openrouter.js` | Writes the personalised fitness plan only (see 3.9a) |
 
 ### 1.2 Request lifecycle (applies to every API call)
 
@@ -172,7 +173,7 @@ This is the common "modular MVC" layout for Express APIs. It scales better than 
 |---|---|---|
 | U1 | **Landing Page** | Public marketing page with the learning journey, feature sections and "Get Started" buttons that open the sign-in screen. It is static content with no backend calls. |
 | U2 | **Registration with Email OTP** | A user registers with name, email and password. A 6-digit OTP (valid 10 minutes, max 5 attempts, 60-second resend cooldown, max 5 sends per hour) is emailed. Entering it verifies the account and logs the user in immediately. |
-| U3 | **Login / Logout / Session management** | Email and password login with account lockout (5 failures → 15-minute lock). Uses a 15-minute JWT access token plus a rotating refresh cookie. Sessions end after 30 minutes idle (enforced in both client and server), after 8 hours, on logout or when the server restarts. |
+| U3 | **Login / Logout / Session management** | Email and password login with account lockout (5 failures → 15-minute lock). Also **Continue with Google** (see 3.2a). Uses a 15-minute JWT access token plus a rotating refresh cookie. Sessions end after 30 minutes idle (enforced in both client and server), after 8 hours, on logout or when the server restarts. |
 | U4 | **Forgot / Reset Password** | Sends a reset OTP to a verified account. The code is checked, then submitted again with the new password. On reset, every existing session of that user is revoked. |
 | U5 | **Eligibility Check (PMA Long Course)** | The candidate enters date of birth, gender, marital status, nationality, domicile, education marks, height, weight, ISSB rejections and academy withdrawal. A rules engine runs 9 checks (age with graduate extension, gender, marital status, nationality, education ≥ 55%, height ≥ 162.5 cm, BMI 17.5–25.5, ≤ 1 ISSB rejection, no withdrawal). The result is saved and shown as a report with Passed/Failed per check. |
 | U6 | **Eligibility Lock** | Initials, Academic practice, Verbal practice and ISSB & Training are locked until the latest assessment is "Eligible". Practice APIs enforce this on the **server** (`requireEligible`); the sidebar and Overview cards enforce it on the client. |
@@ -181,6 +182,7 @@ This is the common "modular MVC" layout for Express APIs. It scales better than 
 | U9 | **Academic Practice (15 MCQs)** | Serves the 15 least-practised published Academic questions (General Knowledge included), with a timer, question navigator, submission and a full answer review with filters. The attempt is stored, and progress and coverage are updated. |
 | U10 | **Verbal Intelligence Practice (15 MCQs)** | Same engine and UI as Academic, applied to the Verbal Intelligence category tree. |
 | U11 | **Fitness Guide (inside Initials)** | Static guide to the 5 PMA physical test events: 1.6 km run in 8 min, push-ups, sit-ups, chin-ups, ditch crossing. Each has technique, test-day tips, common mistakes and an 8-week plan, in an expandable list. |
+| U15 | **AI Personalised Fitness Plan (inside Fitness)** | The candidate enters profile (pre-filled from the Eligibility Check), current results in the 5 events, weeks to the test, days per week, session length, activity level, equipment, injuries and a health-screening question. A rule engine rates each event Not ready / Borderline / Ready against the PMA standard and a safe target; an LLM (OpenRouter) then writes a phased, week-by-week plan. The plan is validated, saved and shown with checkpoints, nutrition, recovery and safety tips. Limited to 5 plans per day. |
 | U12 | **Results** | Statistics (sessions, average, best, MCQs covered), a coverage bar per section and the session history, all from `GET /api/initials/summary`. |
 | U13 | **ISSB & Training Roadmap** | Static information page covering the 4-day ISSB schedule, Final Medical Board and PMA Kakul terms. |
 | U14 | **Profile** | Read-only display of the logged-in user's name, email and role. |
@@ -200,7 +202,7 @@ This is the common "modular MVC" layout for Express APIs. It scales better than 
 
 ### 2.3 Not counted as complete (do not claim these)
 
-* **AI features** (assistant, AI evaluation): landing-page text only.
+* **Other AI features** (assistant, AI test/interview/fitness evaluation): landing-page text only. The only real AI feature is the fitness plan (U15).
 * **Non-Verbal practice:** the category exists and is counted, but there are no practice routes. The UI shows "Practice opens soon".
 * **Reviewer role:** can be assigned, but has no dedicated screens or routes (every admin route requires `admin`).
 * **`POST /api/categories`** and **`GET /api/eligibility/history`:** the backend works, but no frontend screen uses them.
@@ -214,10 +216,10 @@ This is the common "modular MVC" layout for Express APIs. It scales better than 
 ### 3.1 Registration + Email OTP verification
 
 * **Exact file paths**
-  * **Frontend:** `modules/auth/views/AuthPage.jsx` → `run()` (line 42, modes `register` and `verify-register`), `resend()` (line 78)
+  * **Frontend:** `modules/auth/views/AuthPage.jsx` → `run()` (line 62, modes `register` and `verify-register`), `resend()` (line 112)
   * **Route:** `modules/auth/routes/auth.routes.js` lines 20–22
   * **Validation:** `modules/auth/validators/auth.schemas.js` → `registerSchema`, `verifyOtpSchema`, `resendOtpSchema`
-  * **Controller:** `modules/auth/controllers/auth.controller.js` → `register()` (line 28), `verifyOtpController()` (line 54), `resendOtp()` (line 80)
+  * **Controller:** `modules/auth/controllers/auth.controller.js` → `register()` (line 29), `verifyOtpController()` (line 55), `resendOtp()` (line 81)
   * **Services:** `modules/auth/services/otp.service.js` → `issueOtp()` (line 16), `verifyOtp()` (line 58), `hashOtp()` (line 11); `mail.service.js` → `sendOtpEmail()` (line 3)
   * **Models:** `modules/auth/models/User.js`, `modules/auth/models/Otp.js`
 * **Step-by-step flow**
@@ -241,21 +243,46 @@ This is the common "modular MVC" layout for Express APIs. It scales better than 
 
 ### 3.2 Login, account lockout and logout
 
-* **Paths:** `AuthPage.jsx` (`run()`, login mode) · `auth.routes.js` lines 23, 28 · `auth.controller.js` → `login()` (line 103), `burnPasswordCheck()` (line 23), `logout()` (line 166) · `token.service.js` → `createRefreshToken()` (line 54), `makeAccessToken()` (line 32), `setRefreshCookie()` (line 46) · Models: `User`, `RefreshToken`, `AuditLog`
+* **Paths:** `AuthPage.jsx` (`run()`, login mode) · `auth.routes.js` lines 23, 29 · `auth.controller.js` → `login()` (line 104), `burnPasswordCheck()` (line 24), `logout()` (line 224) · `token.service.js` → `createRefreshToken()` (line 54), `makeAccessToken()` (line 32), `setRefreshCookie()` (line 46) · Models: `User`, `RefreshToken`, `AuditLog`
 * **Flow**
   1. `POST /api/auth/login` → rate limiter → `validate(loginSchema)`.
   2. `User.findOne({email}).select('+passwordHash')`. The hash is `select:false` by default, so it is never returned accidentally.
   3. **Unknown email:** `burnPasswordCheck()` still runs a bcrypt comparison against a dummy hash, so the response time does not reveal whether the account exists. The server returns a generic 401 "Invalid email or password".
   4. **Locked account** (`lockUntil > now`) → **423**.
-  5. **Wrong password:** `failedLoginCount++`. At 5 failures it sets `lockUntil = now + 15 min` and resets the counter. It writes the audit event `auth.login_failed` and returns 401.
-  6. **Unverified email:** re-sends the OTP and returns 403 with `code: 'EMAIL_NOT_VERIFIED'`. The frontend switches to the verify screen.
-  7. **Disabled account** (`isActive=false`) → 403.
-  8. **Success:** resets the counters, sets `lastLoginAt`, creates the refresh session and access token, sets the cookie, writes the audit event `auth.login` and returns `{accessToken, user}`.
-  9. **Logout:** `POST /api/auth/logout` reads the cookie, revokes that `RefreshToken` (`revokedAt = now`), clears the cookie and writes an audit entry. It needs no access token, so it still works after the 15-minute token has expired.
+  5. **Google-only account** (no `passwordHash`): returns 401 with `code: 'USE_GOOGLE_SIGNIN'`, telling the user to continue with Google or set a password through Forgot password.
+  6. **Wrong password:** `failedLoginCount++`. At 5 failures it sets `lockUntil = now + 15 min` and resets the counter. It writes the audit event `auth.login_failed` and returns 401.
+  7. **Unverified email:** re-sends the OTP and returns 403 with `code: 'EMAIL_NOT_VERIFIED'`. The frontend switches to the verify screen.
+  8. **Disabled account** (`isActive=false`) → 403.
+  9. **Success:** resets the counters, sets `lastLoginAt`, creates the refresh session and access token, sets the cookie, writes the audit event `auth.login` and returns `{accessToken, user}`.
+  10. **Logout:** `POST /api/auth/logout` reads the cookie, revokes that `RefreshToken` (`revokedAt = now`), clears the cookie and writes an audit entry. It needs no access token, so it still works after the 15-minute token has expired.
+
+### 3.2a Continue with Google (Google Identity Services)
+
+* **Paths**
+  * **Frontend:** `modules/auth/components/GoogleSignInButton.jsx` (loads Google's script and renders the official button; hidden when `VITE_GOOGLE_CLIENT_ID` is empty) · `AuthPage.jsx` → `googleSignIn()` (line 100)
+  * **Route:** `auth.routes.js` line 24 (`sensitiveLimiter`, `validate(googleSchema)`)
+  * **Controller:** `auth.controller.js` → `googleLogin()` (line 164)
+  * **Service:** `modules/auth/services/google.service.js` → `verifyGoogleCredential()`, using `google-auth-library`
+  * **Model:** `User` (new `googleId` field; `passwordHash` now optional)
+* **Flow**
+  1. The user clicks **Continue with Google** and picks an account in Google's popup.
+  2. Google returns an **ID token**: a JWT signed by Google containing `sub` (Google account id), `email`, `email_verified` and `name`.
+  3. The frontend sends `POST /api/auth/google` with `{credential}`.
+  4. `verifyGoogleCredential()` calls `OAuth2Client.verifyIdToken({idToken, audience: GOOGLE_CLIENT_ID})`. This checks Google's signature, the expiry, the issuer and that the token was issued **for this app**. The email must be `email_verified`. The email is taken only from the verified token, never from the request body.
+  5. `googleLogin()` decides who the user is:
+     * a user with this `googleId` exists → sign in;
+     * otherwise a user with this email exists → **link** Google to that account. If that account was never verified, its password is **removed**, because the real email owner never confirmed it (this blocks "account pre-hijacking", where someone registers a victim's email in advance);
+     * the email is already linked to a *different* Google account → 409;
+     * no user → **create** one with `isEmailVerified: true` and no password (Google has already verified the email, so there is no OTP step).
+  6. Disabled accounts get 403. Otherwise it issues **exactly the same session** as a password login (`createRefreshToken` → `makeAccessToken` → httpOnly cookie) and writes the audit event `auth.google_register`, `auth.google_linked` or `auth.google_login`.
+* **Key points to explain**
+  * Everything after step 6 (refresh rotation, idle timeout, `requireAuth`, roles, the eligibility lock) is unchanged; Google only replaces the password/OTP check. This is **OpenID Connect** on top of OAuth 2.0.
+  * A Google-only user can still set a password later with Forgot password; after that both methods work.
+  * Configuration: `GOOGLE_CLIENT_ID` (backend) and `VITE_GOOGLE_CLIENT_ID` (frontend) hold the same OAuth Client ID. If it is not set, the button is hidden and the API returns 503.
 
 ### 3.3 Token refresh, session restore and idle timeout
 
-* **Paths:** `shared/services/client.js` → `refreshSession()` (line 28), request interceptor (line 43), response interceptor (line 50) · `App.jsx` (session restore at line 25; idle logic at lines 46–79, `IDLE_TIMEOUT_MS` line 8) · `auth.controller.js` → `refresh()` (line 152) · `token.service.js` → `rotateRefreshToken()` (line 69), `verifyActiveSession()` (line 122), `revokeStaleBootTokens()` (line 145) · `shared/middleware/auth.js` → `requireAuth()` (line 5)
+* **Paths:** `shared/services/client.js` → `refreshSession()` (line 28), request interceptor (line 43), response interceptor (line 50) · `App.jsx` (session restore at line 25; idle logic at lines 46–79, `IDLE_TIMEOUT_MS` line 8) · `auth.controller.js` → `refresh()` (line 210) · `token.service.js` → `rotateRefreshToken()` (line 69), `verifyActiveSession()` (line 122), `revokeStaleBootTokens()` (line 145) · `shared/middleware/auth.js` → `requireAuth()` (line 5)
 * **Flow**
   1. **On page load**, `App.jsx` calls `refreshSession()`. The browser sends the httpOnly cookie to `POST /api/auth/refresh`.
   2. `rotateRefreshToken()` looks up `sha256(cookie)` and rejects the session if any of these apply:
@@ -276,7 +303,7 @@ This is the common "modular MVC" layout for Express APIs. It scales better than 
 
 ### 3.4 Forgot / reset password
 
-* **Paths:** `AuthPage.jsx` (modes `forgot` and `reset`) · `auth.controller.js` → `forgotPassword()` (line 185), `verifyOtpController()` reset branch (line 73), `resetPassword()` (line 208) · `token.service.js` → `revokeAllForUser()` (line 154)
+* **Paths:** `AuthPage.jsx` (modes `forgot` and `reset`) · `auth.controller.js` → `forgotPassword()` (line 243), `verifyOtpController()` reset branch (line 74), `resetPassword()` (line 266) · `token.service.js` → `revokeAllForUser()` (line 154)
 * **Flow**
   1. `POST /forgot-password`. If no **verified** account exists, the server returns 404 `ACCOUNT_NOT_FOUND` and the UI shows a "Create account" button. A disabled account gets 403. Otherwise `issueOtp(email,'reset')` runs.
   2. Optionally `POST /verify-otp` with `purpose:'reset'`, which calls `verifyOtp(..., {consume:false})`. This **checks** the code without using it up.
@@ -284,7 +311,7 @@ This is the common "modular MVC" layout for Express APIs. It scales better than 
 
 ### 3.5 Role-based dashboard (UI routing)
 
-* **Paths:** `modules/layout/views/Dashboard.jsx` → `CANDIDATE_MENU` (line 20), `ADMIN_MENU` (line 29), `LOCKED_PAGES` (line 44), `isEligible`/`modulesLocked` (lines 141–142), `go(id, section)` (line 144), `renderPage()` (line 185)
+* **Paths:** `modules/layout/views/Dashboard.jsx` → `CANDIDATE_MENU` (line 21), `ADMIN_MENU` (line 30), `LOCKED_PAGES` (line 45), `isEligible`/`modulesLocked` (lines 142–143), `go(id, section)` (line 145), `renderPage()` (line 186)
 * **How it works**
   * The app uses **no router library**. The `active` state holds the current page id, and `renderPage()` returns the matching component in a `switch`.
   * `isAdmin = user.role === 'admin'` chooses `ADMIN_MENU` or `CANDIDATE_MENU` and which data to load: `loadAdminData()` (users, logs, stats) or `loadCandidateSummary()` plus `eligibilityApi.getLatest()`.
@@ -354,6 +381,38 @@ This is the common "modular MVC" layout for Express APIs. It scales better than 
   3. The response includes `summary`, `progress` and `results` (now with `correctAnswer` and `explanation`). `PracticeResultReview` displays them, and `onComplete()` refreshes the dashboard summary.
 * **Summary / statistics (`GET /api/initials/summary`):** `getCandidateSummary()` reads the latest 100 attempts and returns `testsCompleted`, `averageScore`, `bestScore`, average `accuracy`, `streakDays` (consecutive days ending today or yesterday), `questionCounts` per section, and `academicProgress` / `verbalProgress`.
 
+### 3.9a AI personalised fitness plan (OpenRouter)
+
+* **Paths**
+  * **Frontend:** `modules/initials/components/FitnessPlanner.jsx` (container: loading → intro / form → generating → result; `generate()` line 40), `FitnessPlanForm.jsx` (4 groups of inputs), `FitnessPlanResult.jsx` (readiness cards, phase tabs, sessions, checkpoints, tips), `data/fitnessPlan.data.js` (options, `toPayload()`), `services/fitness.api.js`; shown at the top of `views/FitnessGuide.jsx`
+  * **Routes:** `initials/routes/fitness.routes.js`: `router.use(requireAuth, requireEligible)`; `POST` adds `generateLimiter` (5 requests / 10 min per IP) and `validate(generatePlanSchema)`
+  * **Validator:** `initials/validators/fitness.schemas.js` → `generatePlanSchema`
+  * **Controller:** `initials/controllers/fitness.controller.js` → `getFitnessPlan()` (line 17), `createFitnessPlan()` (line 44), `plansToday()` (line 10)
+  * **Services:** `initials/services/fitnessReadiness.service.js` → `STANDARDS` (line 6), `computeReadiness()` (line 48) · `initials/services/fitnessPlan.service.js` → `planSchema` (line 10), `SYSTEM_PROMPT` (line 46), `buildUserPrompt()` (line 74), `generateFitnessPlan()` (line 94) · `shared/services/openrouter.js` → `chatJSON()` (line 89), `callModel()` (line 37), `requestModel()` (line 48), `extractJson()` (line 25), `DEFAULT_MODELS` (line 9)
+  * **Model:** `initials/models/FitnessPlan.js`
+* **Inputs and why each is needed** (based on exercise-prescription practice, FITT: frequency, intensity, time, type; plus PAR-Q-style health screening)
+  * **Profile:** age, gender, height, weight → training load and BMI context. Pre-filled from the latest Eligibility Check.
+  * **Current results** in the 5 PMA events: 1.6 km run time (or "can't run it non-stop yet"), push-ups and sit-ups in 2 min, max chin-ups, ditch confidence → the **gap** to the standard decides the training focus.
+  * **Schedule:** weeks until the test (2–16), training days per week (3–6), minutes per session (30/45/60/90) → plan length and weekly volume (the F and T of FITT).
+  * **Background:** current activity level → safe starting volume; equipment (track, pull-up bar, gym, home) → which exercises are possible.
+  * **Health & safety:** heart condition / chest pain / dizziness / fainting (yes/no) and injuries (free text, max 300 characters) → safety.
+* **Flow**
+  1. `GET /api/initials/fitness/plan` returns the latest saved plan, form defaults from the Eligibility Check, whether the AI key is configured, and plans left today.
+  2. The user submits the form → `POST /api/initials/fitness/plan` → `requireAuth` → `requireEligible` → `generateLimiter` → `validate(generatePlanSchema)`.
+  3. `createFitnessPlan()`: if the health question is "Yes" it returns **422 `MEDICAL_CLEARANCE_REQUIRED`** and **does not call the AI**. If the user already made 5 plans today → 429 `DAILY_LIMIT`.
+  4. `computeReadiness()` (**rule-based, no AI**) compares each result with the PMA standard and a safe target (run 8:00 / 7:30, push-ups 15 / 25, sit-ups 20 / 35, chin-ups 3 / 6, ditch by confidence) and labels it `not-ready`, `borderline` or `ready`, weakest first. It also computes BMI.
+  5. `generateFitnessPlan()` sends a **system prompt** (coach role, PMA standards, safety rules, exact JSON shape) and a **user prompt** (the inputs and the readiness result) to `chatJSON()`.
+  6. `chatJSON()` calls OpenRouter's chat-completions API with `response_format: json_object`, trying the configured free models **in order** (default: two named free models, then `openrouter/free`, OpenRouter's router for any free model). It asks the model **not to "think"** (`reasoning: {enabled:false}`), because free reasoning models otherwise spend the whole token budget thinking and return an empty answer; if a model insists on reasoning it retries with low effort. On a rate limit (429), timeout (60 s), empty or invalid answer it moves to the next model. A 401/403 (bad key) stops immediately with 503.
+  7. `extractJson()` takes the JSON even if the model wraps it in Markdown, then `planSchema.parse()` checks the structure: phases → sessions → exercises, checkpoints, nutrition, recovery, safety. Long strings are trimmed and numbers coerced.
+  8. The plan is saved as a `FitnessPlan` together with the inputs, readiness and model name, the audit event `FITNESS_PLAN_GENERATED` is written, and the result is shown.
+* **Key points to explain**
+  * **Hybrid design:** rules decide *where the candidate stands*, which is reliable and explainable; the AI only writes *the plan*. The AI cannot change the readiness verdict.
+  * **The API key never reaches the browser:** it is read from `OPENROUTER_API_KEY` in `backend/.env` only.
+  * **Never trust model output:** it is parsed and schema-validated, and React renders it as plain text (no HTML), so a bad answer cannot break the page or inject script.
+  * **Prompt injection:** the free-text injury note is length-limited, quoted, and the system prompt says notes are data, not instructions.
+  * **Cost and limits:** free models are rate-limited by OpenRouter, so there is a per-IP limiter (5 / 10 min) and a per-user daily limit (`FITNESS_PLAN_DAILY_LIMIT`, default 5).
+  * Without a key, `GET` reports `configured:false`, the button is disabled with a notice, and `POST` returns 503 `AI_NOT_CONFIGURED`.
+
 ### 3.10 Results page
 
 * **Paths:** `modules/candidate/views/CandidateViews.jsx` → `CandidateResults()` (line 208) · data from `candidate.data.js` → `loadCandidateSummary()` (line 85), which falls back to empty values if the API fails.
@@ -361,7 +420,7 @@ This is the common "modular MVC" layout for Express APIs. It scales better than 
 
 ### 3.11 Admin: user management & audit logs
 
-* **Paths:** `modules/admin/views/AdminUsers.jsx`, `AdminLogs.jsx`, `LogList.jsx`, `AdminOverview.jsx`, `admin.api.js` · `Dashboard.jsx` → `changeRole()`, `changeStatus()`, `loadAdminData()` (line 93) · Backend: `modules/admin/routes/admin.routes.js` (line 10: `router.use(requireAuth, requireRole('admin'))`), `admin.schemas.js`, `admin.controller.js` → `listUsers()` (line 6), `updateRole()` (line 18), `updateUserStatus()` (line 47), `listAuditLogs()` (line 76) · Models: `User`, `AuditLog`
+* **Paths:** `modules/admin/views/AdminUsers.jsx`, `AdminLogs.jsx`, `LogList.jsx`, `AdminOverview.jsx`, `admin.api.js` · `Dashboard.jsx` → `changeRole()`, `changeStatus()`, `loadAdminData()` (line 94) · Backend: `modules/admin/routes/admin.routes.js` (line 10: `router.use(requireAuth, requireRole('admin'))`), `admin.schemas.js`, `admin.controller.js` → `listUsers()` (line 6), `updateRole()` (line 18), `updateUserStatus()` (line 47), `listAuditLogs()` (line 76) · Models: `User`, `AuditLog`
 * **Flow (disabling a user):** the admin clicks Disable, which sends `PATCH /api/admin/users/:id/status {isActive:false}`. Middleware: `requireAuth` → `requireRole('admin')` → `validateObjectId()` → `validate(updateStatusSchema)`. The controller blocks self-disable, saves the user, **revokes every refresh token** (`revokeAllForUser`) and writes the audit event `admin.account_status_changed`. The next request from that user fails in `requireAuth` because `isActive` is false.
 * **Audit logging:** `shared/utils/audit.js` → `audit(req, event, userId, meta)` stores the IP and user agent. It **never throws**: a logging failure must not break the actual operation.
 
@@ -449,6 +508,7 @@ This is the common "modular MVC" layout for Express APIs. It scales better than 
 | POST | `/api/auth/verify-otp` | Public | `sensitiveLimiter`, `validate(verifyOtpSchema)` | `verifyOtpController` | Verify email (logs in) or pre-check a reset code |
 | POST | `/api/auth/resend-otp` | Public | `sensitiveLimiter`, `validate(resendOtpSchema)` | `resendOtp` | Resend a register or reset OTP |
 | POST | `/api/auth/login` | Public | `sensitiveLimiter`, `validate(loginSchema)` | `login` | Log in, issue tokens |
+| POST | `/api/auth/google` | Public | `sensitiveLimiter`, `validate(googleSchema)` | `googleLogin` | Verify a Google ID token, then sign in, link or create the account |
 | POST | `/api/auth/forgot-password` | Public | `sensitiveLimiter`, `validate(forgotSchema)` | `forgotPassword` | Send reset OTP |
 | POST | `/api/auth/reset-password` | Public | `sensitiveLimiter`, `validate(resetPasswordSchema)` | `resetPassword` | Set new password, revoke all sessions |
 | POST | `/api/auth/refresh` | Public (needs refresh cookie) | — | `refresh` | Rotate refresh token, new access token |
@@ -476,6 +536,8 @@ This is the common "modular MVC" layout for Express APIs. It scales better than 
 | POST | `/api/initials/academic/submit` | Eligible Candidate | `requireAuth`, `requireEligible`, `validate(submitAcademicSchema)` | `submitAcademicPractice` | Grade and save an Academic attempt |
 | GET | `/api/initials/verbal/practice` | Eligible Candidate | `requireAuth`, `requireEligible` | `startVerbalPractice` | Next 15 Verbal MCQs |
 | POST | `/api/initials/verbal/submit` | Eligible Candidate | `requireAuth`, `requireEligible`, `validate(submitAcademicSchema)` | `submitVerbalPractice` | Grade and save a Verbal attempt |
+| GET | `/api/initials/fitness/plan` | Eligible Candidate | `requireAuth`, `requireEligible` | `getFitnessPlan` | Latest AI plan, form defaults, plans left today |
+| POST | `/api/initials/fitness/plan` | Eligible Candidate | `requireAuth`, `requireEligible`, `generateLimiter`, `validate(generatePlanSchema)` | `createFitnessPlan` | Readiness rules + AI plan (OpenRouter), saved |
 | GET | `/api/eligibility/latest` | User | `requireAuth` | `getLatestAssessment` | Latest assessment or null |
 | GET | `/api/eligibility/history` | User | `requireAuth` | `getAssessmentHistory` | Last 10 assessments (no UI yet) |
 | POST | `/api/eligibility/evaluate` | User | `requireAuth`, `validate(evaluateEligibilitySchema)` | `evaluateAndSave` | Run the rules and save the result |
@@ -528,7 +590,8 @@ All models use `{ timestamps: true }`, which adds `createdAt` and `updatedAt`.
 |---|---|---|
 | name | String | required, trimmed, max 80 |
 | email | String | required, **unique**, lowercase, trimmed, indexed |
-| passwordHash | String | required, **`select:false`** (never returned unless explicitly requested) |
+| passwordHash | String | **`select:false`** (never returned unless explicitly requested); `null` for Google-only accounts |
+| googleId | String | Google account id (`sub`); **unique, sparse** (only Google-linked users have one) |
 | role | String enum | `candidate` (default) / `admin` / `reviewer` |
 | isEmailVerified | Boolean | default false; login is blocked until true |
 | isActive | Boolean | default true; an admin can disable |
@@ -684,12 +747,26 @@ Indexes: `{user, createdAt:-1}` (history and summary) and `{user, section, creat
 Index: `{user, createdAt:-1}` (fast "latest assessment" lookup, used by `requireEligible` on every practice request).
 *Design:* inputs and outputs are stored together, so a result can always be explained later, even if the rules change.
 
+### 5.11a `FitnessPlan` — `modules/initials/models/FitnessPlan.js`
+
+| Field | Type | Notes |
+|---|---|---|
+| user | ObjectId → **User** | required, indexed |
+| inputs | Mixed | the validated form answers |
+| readiness | Mixed | rule-based result: `events[{key, label, current, standard, target, status, note}]`, `bmi`, `priorities` |
+| plan | Mixed | the validated AI plan: `title, overview, phases[{name, weeks, goal, sessions[{day, focus, durationMinutes, exercises[]}]}], checkpoints, nutrition, recovery, safety` |
+| aiModel | String | which OpenRouter model answered |
+
+Index: `{user, createdAt:-1}` (latest plan, plans today).
+*Design:* inputs, readiness and the AI output are stored together, so every plan can be explained later: what the candidate entered, why the plan focuses where it does, and which model wrote it.
+
 ### 5.12 Relationship map
 
 ```
 User ─┬─< RefreshToken (userId)
       ├─< AuditLog (userId)
       ├─< EligibilityAssessment (user)
+      ├─< FitnessPlan (user)
       ├─< PracticeAttempt (user) >── items.question ──> Question
       ├─< PDFDocument (uploadedBy)
       └─< ReviewLog (admin)
@@ -707,11 +784,12 @@ Otp: standalone, keyed by {email, purpose}
 ## 6. Top 20 Expected Viva Questions & Code-Backed Answers
 
 **Q1. Your title says "AI-powered". Where is the AI?**
-Be honest. Phase 1 contains **no AI model integration**. The "AI" items on the landing page are planned features. What Phase 1 delivers are three intelligent, **rule-based** engines that the AI phase will build on:
+Be precise. There is **one working AI feature**: the **personalised fitness plan** (section 3.9a). A large language model, reached through the OpenRouter API, writes a week-by-week plan from the candidate's inputs. It is a **hybrid**: a rule engine first rates each PMA event against the standard, and the AI only writes the plan around those weak points. The AI output is schema-validated before it is saved.
+The other "AI" items on the landing page (assistant, AI evaluation) are planned. The rest of the system is intelligent but **rule-based**:
 * the PDF-to-MCQ parser (`pdf-mcq.service.js`);
 * the PMA eligibility rules engine (`eligibility.rules.js`);
 * the adaptive practice scheduler (`getNextSectionBatch` in `practice.service.js`).
-These also produce the structured data (question bank, attempt history) that an AI module needs for later evaluation and recommendations. *(Never claim working AI evaluation.)*
+*(Never claim AI evaluation of tests, interviews or fitness exists.)*
 
 **Q2. Why MongoDB and not a relational database?**
 The data is mostly document-shaped:
@@ -837,11 +915,12 @@ Two extra layers keep the controllers thin:
 
 | Area | Fact in the code | Suggested viva answer |
 |---|---|---|
-| AI features | No AI library or API; landing-page text only | "Planned for Phase 2. Phase 1 builds the data pipeline and rule engines that it will use." |
+| Other AI features | Only the fitness plan uses AI (OpenRouter). Assistant and AI evaluation are landing-page text only | "The fitness plan shows the AI integration pattern (server-side key, prompt, schema validation, fallback). The other AI features are planned for the next phase." |
+| Free AI tier | Free OpenRouter models are rate-limited and can change | "Models are configurable (`OPENROUTER_MODELS`) with automatic fallback to `openrouter/free`; per-user and per-IP limits protect the quota." |
 | Non-Verbal practice | `SECTION_CONFIG['non-verbal']` exists and questions are counted, but there are no routes, and the UI says "Practice opens soon" | "The engine is generic; adding it means one route file and one config entry, like Verbal." |
 | Reviewer role | In the `User.role` enum and assignable, but every admin route requires `admin` | "Reserved for a future reviewer-only workflow; today only admins review." |
 | `POST /api/categories`, `GET /api/eligibility/history` | Working endpoints with no frontend | "Backend ready; the UI is pending." |
-| Fitness, ISSB & Training, Medical & Interview | Static content (`fitness.data.js`, `initials.data.js`, `CandidateViews.jsx`) | "Informational preparation modules; tracking and AI fitness evaluation are future work." |
+| Fitness, ISSB & Training, Medical & Interview | Static content (`fitness.data.js`, `initials.data.js`, `CandidateViews.jsx`) | "Mostly informational. Fitness has the AI personalised plan (3.9a); progress tracking and AI evaluation of fitness videos are future work." |
 | Approval atomicity | Manual compensating rollback, not a MongoDB transaction (transactions need a replica set) | "Chosen so the app runs on a standalone local MongoDB; the conditional update plus rollback plus unique index cover the race." |
 | Tests | No automated test suite in the repo | "Tested manually through the UI and API; adding Jest/Supertest is the next step." |
 | Unused code | `CandidateViews.jsx` exports a `CandidateOverview` that `Dashboard.jsx` does not use (it imports the default export of `candidate/views/CandidateOverview.jsx` through `modules/candidate/index.js`) | Leftover from an earlier design. |

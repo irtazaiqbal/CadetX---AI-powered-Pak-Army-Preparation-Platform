@@ -46,26 +46,19 @@
 }
 .sb-logo {
   flex: none;
-  display: grid;
+  display: none; /* the full logo below already has the badge; this shows only on the collapsed rail */
   place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  color: #1a1407;
-  background: linear-gradient(145deg, #e6c573 0%, #c2993d 55%, #a07a28 100%);
-  box-shadow: 0 6px 16px rgba(194, 153, 61, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  width: 42px;
+  height: 42px;
 }
+.sb-logo img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35)); }
 .sb-brand-text { min-width: 0; flex: 1; }
-.sb-brand-text strong {
+.sb-wordmark {
   display: block;
-  font-family: var(--font-display);
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: #ffffff;
-  line-height: 1.15;
+  width: auto;
+  height: 42px;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
 }
-.sb-brand-text span { display: block; font-size: 11.5px; color: #8ea69a; white-space: nowrap; }
 
 .sb-collapse,
 .sb-close {
@@ -205,6 +198,7 @@
 /* ---------- Collapsed (icon rail) ---------- */
 .is-collapsed .sb { padding-left: 12px; padding-right: 12px; }
 .is-collapsed .sb-brand { flex-direction: column; gap: 10px; padding-bottom: 14px; }
+.is-collapsed .sb-logo { display: grid; }
 .is-collapsed .sb-brand-text,
 .is-collapsed .sb-text,
 .is-collapsed .sb-user-text { display: none; }
@@ -236,6 +230,7 @@
   /* The drawer is always shown fully expanded */
   .is-collapsed .sb { padding: 18px 14px 16px; }
   .is-collapsed .sb-brand { flex-direction: row; gap: 11px; padding-bottom: 18px; }
+  .is-collapsed .sb-logo { display: none; }
   .is-collapsed .sb-brand-text,
   .is-collapsed .sb-user-text { display: block; }
   .is-collapsed .sb-text { display: inline; }

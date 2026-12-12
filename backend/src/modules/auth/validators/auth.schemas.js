@@ -26,6 +26,11 @@ const loginSchema = z.object({
   password: z.string().min(1).max(72)
 });
 
+// The ID token string returned by the Google Identity Services button.
+const googleSchema = z.object({
+  credential: z.string().min(20).max(4096)
+});
+
 const forgotSchema = z.object({ email });
 const resetPasswordSchema = z.object({
   email,
@@ -34,6 +39,6 @@ const resetPasswordSchema = z.object({
 });
 
 module.exports = {
-  registerSchema, verifyOtpSchema, resendOtpSchema, loginSchema,
+  registerSchema, verifyOtpSchema, resendOtpSchema, loginSchema, googleSchema,
   forgotSchema, resetPasswordSchema
 };

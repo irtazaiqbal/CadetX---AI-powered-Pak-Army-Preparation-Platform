@@ -21,6 +21,7 @@ router.post('/register', sensitiveLimiter, validate(schemas.registerSchema), con
 router.post('/verify-otp', sensitiveLimiter, validate(schemas.verifyOtpSchema), controller.verifyOtpController);
 router.post('/resend-otp', sensitiveLimiter, validate(schemas.resendOtpSchema), controller.resendOtp);
 router.post('/login', sensitiveLimiter, validate(schemas.loginSchema), controller.login);
+router.post('/google', sensitiveLimiter, validate(schemas.googleSchema), controller.googleLogin);
 router.post('/forgot-password', sensitiveLimiter, validate(schemas.forgotSchema), controller.forgotPassword);
 router.post('/reset-password', sensitiveLimiter, validate(schemas.resetPasswordSchema), controller.resetPassword);
 

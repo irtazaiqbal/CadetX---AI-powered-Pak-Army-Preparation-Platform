@@ -1,4 +1,5 @@
 import { Icon } from '../../../shared/components/ui';
+import { IMG } from '../../../shared/data/assets';
 
 // Images that live in /public/images
 const PHASE_IMAGES = {
@@ -50,21 +51,6 @@ const PHASES = [
     action: 'Track your progress'
   }
 ];
-
-function BrandMark() {
-  return (
-    <span
-      aria-hidden="true"
-      style={{
-        width: 40, height: 40, flex: 'none', display: 'grid', placeItems: 'center',
-        color: '#e0b34f', border: '1px solid rgba(224,179,79,.6)', borderRadius: 11,
-        background: 'rgba(224,179,79,.08)'
-      }}
-    >
-      <Icon name="shield" size={22} />
-    </span>
-  );
-}
 
 function scrollToSection(id) {
   if (id === 'home') {
@@ -201,7 +187,7 @@ export default function LandingPage({ onGetStarted }) {
 
       <footer className="cx-footer">
         <a className="cx-brand" href="#home" onClick={event => { event.preventDefault(); navigate('home'); }}>
-          <BrandMark /><span>Cadet<strong>X</strong></span>
+          <img src={IMG.logo} alt="CadetX" />
         </a>
         <span>Prepare. Perform. Excel.</span>
         <div><button type="button" onClick={() => navigate('about')}>About</button><button type="button" onClick={onGetStarted}>Sign in</button></div>

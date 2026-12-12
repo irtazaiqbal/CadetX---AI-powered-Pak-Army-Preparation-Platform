@@ -2,6 +2,7 @@ const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const RefreshToken = require('../models/RefreshToken');
 const { issueOtp, verifyOtp } = require('../services/otp.service');
+const { verifyGoogleCredential } = require('../services/google.service');
 const {
   REFRESH_COOKIE, sha256, makeAccessToken, setRefreshCookie, clearRefreshCookie,
   createRefreshToken, rotateRefreshToken, revokeAllForUser
@@ -14,7 +15,8 @@ function publicUser(user) {
     name: user.name,
     email: user.email,
     role: user.role,
-    isEmailVerified: user.isEmailVerified
+    isEmailVerified: user.isEmailVerified,
+    avatarUrl: user.avatarUrl || null
   };
 }
 
@@ -115,6 +117,15 @@ async function login(req, res, next) {
       return res.status(423).json({ message: 'Too many failed attempts. Try again later.' });
     }
 
+    // Account created with "Continue with Google" and no password set yet.
+    if (!user.passwordHash) {
+      await burnPasswordCheck(password);
+      return res.status(401).json({
+        code: 'USE_GOOGLE_SIGNIN',
+        message: 'This account uses Google sign-in. Continue with Google, or use "Forgot password?" to set a password.'
+      });
+    }
+
     const valid = await bcrypt.compare(password, user.passwordHash);
     if (!valid) {
       user.failedLoginCount += 1;
@@ -144,6 +155,55 @@ async function login(req, res, next) {
     setRefreshCookie(res, refresh.token);
     await audit(req, 'auth.login', user._id);
     return res.json({ message: 'Login successful.', accessToken, user: publicUser(user) });
+  } catch (error) {
+    next(error);
+  }
+}
+
+// "Continue with Google": verify Google's ID token, then find, link or create the user and
+// issue the normal CadetX session (same tokens and cookie as a password login).
+async function googleLogin(req, res, next) {
+  try {
+    const { googleId, email, name, picture } = await verifyGoogleCredential(req.body.credential);
+
+    let user = await User.findOne({ googleId }).select('+passwordHash');
+    let event = 'auth.google_login';
+
+    if (!user) {
+      user = await User.findOne({ email }).select('+passwordHash');
+      if (user?.googleId) {
+        // The email belongs to a different Google account than the one linked.
+        return res.status(409).json({ message: 'This email is linked to a different Google account.' });
+      }
+      if (user) {
+        // Link Google to the existing email account. Google has proven the email is theirs.
+        if (!user.isEmailVerified) {
+          // The password on an unverified account was never confirmed by the email owner
+          // (anyone could have registered this email), so it must not keep working.
+          user.passwordHash = null;
+          user.isEmailVerified = true;
+        }
+        user.googleId = googleId;
+        event = 'auth.google_linked';
+      } else {
+        user = new User({ name, email, googleId, isEmailVerified: true });
+        event = 'auth.google_register';
+      }
+    }
+
+    if (!user.isActive) return res.status(403).json({ message: 'This account is disabled.' });
+
+    if (picture) user.avatarUrl = picture; // keep the profile photo in sync with the Google account
+    user.failedLoginCount = 0;
+    user.lockUntil = null;
+    user.lastLoginAt = new Date();
+    await user.save();
+
+    const refreshToken = await createRefreshToken(user, req);
+    const accessToken = makeAccessToken(user, refreshToken.familyId);
+    setRefreshCookie(res, refreshToken.token);
+    await audit(req, event, user._id);
+    return res.json({ message: 'Signed in with Google.', accessToken, user: publicUser(user) });
   } catch (error) {
     next(error);
   }
@@ -229,5 +289,5 @@ async function me(req, res) {
 }
 
 module.exports = {
-  register, verifyOtpController, resendOtp, login, refresh, logout, forgotPassword, resetPassword, me
+  register, verifyOtpController, resendOtp, login, googleLogin, refresh, logout, forgotPassword, resetPassword, me
 };

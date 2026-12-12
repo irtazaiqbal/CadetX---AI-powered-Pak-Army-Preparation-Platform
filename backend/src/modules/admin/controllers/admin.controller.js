@@ -7,7 +7,7 @@ async function listUsers(req, res, next) {
   try {
     const users = await User.find()
       .sort({ createdAt: -1 })
-      .select('name email role isEmailVerified isActive createdAt lastLoginAt');
+      .select('name email role isEmailVerified isActive createdAt lastLoginAt avatarUrl');
 
     res.json({ users });
   } catch (error) {
